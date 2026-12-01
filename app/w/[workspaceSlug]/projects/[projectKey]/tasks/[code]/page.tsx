@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/atoms/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TaskDetailLoader } from "@/components/tasks/task-detail-loader";
+import { TaskDetailLoader } from "@/components/organisms/tasks/task-detail-loader";
 
 /** Tarefa aberta por link direto ou recarregando a página: tela própria. */
 export default function TaskPage({

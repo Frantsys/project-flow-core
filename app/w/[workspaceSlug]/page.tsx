@@ -1,5 +1,5 @@
 import { can } from "@/lib/permissions";
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/atoms/reveal";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,7 +7,7 @@ import { FolderKanban, Plus } from "lucide-react";
 import { getWorkspace, requireUser } from "@/lib/session";
 import { getProjectsByWorkspaceSlug } from "@/server/services/project.service";
 import { getWorkspaceHistory } from "@/server/services/history.service";
-import { HistoryList } from "@/components/history-list";
+import { HistoryList } from "@/components/organisms/app/history-list";
 import { roleLabel, todayInBrazil } from "@/lib/labels";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,10 +30,10 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
-import { UserAvatar } from "@/components/user-avatar";
-import { CreateProjectDialog } from "@/components/projects/create-project-dialog";
-import { OnboardingChecklist } from "@/components/workspaces/onboarding-checklist";
-import { NowSection } from "@/components/workspaces/now-section";
+import { UserAvatar } from "@/components/atoms/user-avatar";
+import { CreateProjectDialog } from "@/components/organisms/projects/create-project-dialog";
+import { OnboardingChecklist } from "@/components/organisms/workspaces/onboarding-checklist";
+import { NowSection } from "@/components/organisms/workspaces/now-section";
 import { getOnboarding } from "@/server/services/onboarding.service";
 
 export default function WorkspaceOverviewPage({ params }: PageProps<"/w/[workspaceSlug]">) {

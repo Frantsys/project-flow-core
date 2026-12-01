@@ -1,9 +1,9 @@
 import { Suspense } from "react";
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/atoms/reveal";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Building2, Plus } from "lucide-react";
-import { AppHeader } from "@/components/app-header";
+import { AppHeader } from "@/components/organisms/app/app-header";
 import { requireUser } from "@/lib/session";
 import { getUserWorkspaces } from "@/server/services/workspace.service";
 import { fullDate, initials, roleLabel } from "@/lib/labels";
@@ -19,7 +19,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { CreateWorkspaceDialog } from "@/components/workspaces/create-workspace-dialog";
+import { CreateWorkspaceDialog } from "@/components/organisms/workspaces/create-workspace-dialog";
 
 export const metadata: Metadata = { title: "Workspaces" };
 

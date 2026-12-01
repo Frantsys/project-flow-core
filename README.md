@@ -25,7 +25,7 @@ Onde cada critério das diretrizes está no código:
 | Persistência e Singleton     | Uma conexão do Mongoose por instância, guardada no `global` (sem estourar conexões no serverless nem no hot reload)                                                  | `lib/db.ts`                                          |
 | CRUD funcional               | Criar, ler, editar e excluir workspaces, projetos, colunas, tarefas, sprints, comentários, documentos e visões salvas                                                | `server/actions/*`, `server/services/*`              |
 | Assíncrono e cache           | Server Components com Cache Components, `cache()` por requisição e `revalidatePath` depois de cada mutação                                                           | `lib/session.ts`, `server/actions/*`                 |
-| NextAuth com JWT             | Login por e-mail e senha, Google e GitHub; sessão JWT com revogação; sair e "sair de todos os dispositivos"                                                          | `lib/auth.ts`, `components/user-menu.tsx`            |
+| NextAuth com JWT             | Login por e-mail e senha, Google e GitHub; sessão JWT com revogação; sair e "sair de todos os dispositivos"                                                          | `lib/auth.ts`, `components/molecules/user-menu.tsx`  |
 | Proteção de rotas em camadas | Frontend: `proxy.ts` manda para o login. Backend: `requireUser` nas páginas e `requirePermission` em toda Server Action                                              | `proxy.ts`, `lib/session.ts`, `server/lib/access.ts` |
 | Senhas com hash              | bcrypt (`bcryptjs`) no cadastro, na troca e na redefinição de senha                                                                                                  | `server/actions/auth.actions.ts`                     |
 | App Router                   | Layouts aninhados (app → workspace → projeto), rotas dinâmicas `[workspaceSlug]`, `[projectKey]`, `[code]`, rota interceptada para abrir a tarefa por cima do quadro | `app/`                                               |
@@ -34,7 +34,7 @@ Onde cada critério das diretrizes está no código:
 | `loading.tsx` e `error.tsx`  | Nas rotas do workspace, do projeto, de documentos e da conta; o erro oferece "Tentar de novo" (busca os dados de novo)                                               | `app/**/loading.tsx`, `app/**/error.tsx`             |
 | Componentes com Tailwind     | shadcn/ui (copy-paste) sobre Radix + Tailwind CSS v4                                                                                                                 | `components/ui/`                                     |
 | Responsividade e feedback    | Celular (filtros recolhidos, quadro rolável, painel em tela cheia), avisos, esqueletos e transições entre telas                                                      | `app/globals.css` ("Movimento")                      |
-| Recursos nativos do Next     | `<Link>` com prefetch em toda a navegação e `next/image` nos avatares (Google e GitHub pelo otimizador)                                                              | `components/user-avatar.tsx`                         |
+| Recursos nativos do Next     | `<Link>` com prefetch em toda a navegação e `next/image` nos avatares (Google e GitHub pelo otimizador)                                                              | `components/atoms/user-avatar.tsx`                   |
 | Server × Client Components   | Páginas e layouts são Server Components; `"use client"` só nas folhas interativas (quadro, formulários, menus)                                                       | `app/`, `components/`                                |
 | Deploy na Vercel             | Produção em https://project-flow-core.vercel.app; `MONGODB_URI`, `NEXTAUTH_SECRET` e as demais só nas variáveis da Vercel                                            | [docs/deploy.md](docs/deploy.md)                     |
 | README e demonstração        | Este arquivo, o roteiro de testes ponta a ponta e a demonstração pública                                                                                             | `e2e/app.spec.ts`                                    |
@@ -103,30 +103,50 @@ Onde cada critério das diretrizes está no código:
 flowchart LR
   UI["Server Components<br/>(app/)"] -->|leitura| S["Services<br/>server/services"]
   C["Client Components<br/>(components/)"] -->|mutação| A["Server Actions<br/>server/actions"]
+  API["API pública<br/>server/http"] --> S
   A --> W["createAction<br/>sessão · zod · erros"]
-  W --> P["requireWorkspaceRole<br/>permissões"]
-  A --> M["Models Mongoose<br/>server/db/models.ts"]
-  S --> M
-  A --> H["Histórico<br/>recordHistory"]
+  A --> S
+  S --> P["requirePermission<br/>permissões"]
+  S --> M["Models Mongoose<br/>server/db/models/"]
+  S --> H["Histórico<br/>recordHistory"]
   M --> DB[("MongoDB Atlas")]
 ```
 
 - **Leituras:** Server Components chamam os services, sempre atrás de `<Suspense>` (a sessão é dado da requisição).
-- **Mutações:** Server Actions criadas com `createAction` (ver [ADR 006](docs/adrs/006-uso-de-server-actions.md)).
+- **Mutações:** Server Actions finas criadas com `createAction`: validam, chamam um service e revalidam o cache
+  (ver [ADR 006](docs/adrs/006-uso-de-server-actions.md) e [ADR 011](docs/adrs/011-camadas-do-backend.md)).
+- **Regras de negócio** ficam nos services; as actions não acessam models.
 - **Toda mutação relevante** grava uma entrada no histórico do workspace.
 - **Carregamento e erro:** `loading.tsx` e `error.tsx` nas rotas do workspace, do projeto e das telas
   da conta, além dos esqueletos em `<Suspense>` dentro das páginas.
-- **Exclusões em cascata** (workspace, projeto, documento com subdocumentos) rodam em transação.
+- **Exclusões em cascata** (workspace, projeto, documento com subdocumentos) rodam em transação (`inTransaction`).
+
+### Frontend em Atomic Design
+
+| Camada                  | O que é                                                     | Exemplos                                       |
+| ----------------------- | ----------------------------------------------------------- | ---------------------------------------------- |
+| `components/ui/`        | Primitivos do shadcn (Radix + Tailwind), não editados à mão | `Button`, `Dialog`, `Badge`                    |
+| `components/atoms/`     | Peças visuais mínimas, sem estado de tela                   | `UserAvatar`, `PriorityBadge`, `StatusDot`     |
+| `components/molecules/` | Combinação pequena de átomos com um propósito               | `TaskCard`, `DateField`, `NotificationItem`    |
+| `components/organisms/` | Seções completas de uma tela, agrupadas por domínio         | `board/Board`, `tasks/TaskDetail`, `app/Buddy` |
+| `components/templates/` | Cascas de página e de painel                                | `LegalPage`, `TaskSheet`                       |
+| `components/providers/` | Componentes sem UI montados no layout raiz                  | `StoreHydration`                               |
+
+Regras: uma camada só importa as de baixo (organismo usa molécula e átomo, nunca o contrário); hooks
+reutilizáveis ficam em `hooks/` e funções puras em `lib/`; import direto por arquivo, sem `index.ts`.
 
 ```
 app/                 rotas (auth, workspaces, w/[workspaceSlug]/…)
-components/          componentes de tela; components/ui são os do shadcn
+components/          ui (shadcn), atoms, molecules, organisms/<domínio>, templates, providers
+hooks/               hooks de cliente (refresh ao focar, colunas do quadro)
 lib/                 sessão, rótulos em pt-BR, formatação, helpers puros
 store/               estado só do cliente (Zustand)
-server/actions/      Server Actions (mutações)
-server/services/     leituras e regras compartilhadas
-server/lib/          createAction e checagem de papéis
-server/db/           models Mongoose e DTOs
+server/actions/      Server Actions finas (fronteira das mutações)
+server/http/         camada HTTP da API pública v1
+server/services/     regras de negócio, leituras e escritas, por domínio
+server/lib/          infraestrutura: createAction, errors, transaction, rank, IA, rate limit
+server/schemas/      validação zod por domínio
+server/db/           models Mongoose (um por entidade) e DTOs
 test/                setup do Vitest e helpers
 docs/                ADRs, deploy, modelo ER e roadmap
 ```

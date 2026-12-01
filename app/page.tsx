@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Bell, ChartColumn, FileText, Keyboard, ShieldCheck, SquareKanban, UsersRound } from "lucide-react";
-import { Logo } from "@/components/logo";
-import { DemoButton } from "@/components/demo-banner";
+import { Logo } from "@/components/atoms/logo";
+import { DemoButton } from "@/components/molecules/demo-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 

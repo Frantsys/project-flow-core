@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { RouteError } from "@/components/route-error";
+import { RouteError } from "@/components/molecules/route-error";
 
 /** Erro ao carregar este projeto: a barra lateral e o que está em volta continuam na tela. */
 export default function Error({ error, retry }: { error: unknown; retry: () => void }) {

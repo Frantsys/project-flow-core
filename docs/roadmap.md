@@ -82,7 +82,7 @@ Sem isso, cada fase seguinte é feita às cegas.
 ### 1.2 Vinculação de contas segura (P)
 
 - Remover `allowDangerousEmailAccountLinking: true` (`lib/auth.ts:38,43`). Com ela, quem controla um GitHub com um e-mail **não verificado** igual ao seu entra na sua conta.
-- No lugar: vincular só se o provedor afirmar que o e-mail é verificado (callback `signIn` checando `profile.email_verified` no Google e o e-mail primário verificado no GitHub). Caso contrário, mostrar a mensagem `OAuthAccountNotLinked`, que já existe em `components/auth/login-form.tsx`.
+- No lugar: vincular só se o provedor afirmar que o e-mail é verificado (callback `signIn` checando `profile.email_verified` no Google e o e-mail primário verificado no GitHub). Caso contrário, mostrar a mensagem `OAuthAccountNotLinked`, que já existe em `components/organisms/auth/login-form.tsx`.
 - Adicionar em "Conta" (1.5) a opção "Conectar Google/GitHub" estando logado.
 
 ### 1.3 Verificação de e-mail e recuperação de senha (M)
@@ -124,7 +124,7 @@ Sem isso, cada fase seguinte é feita às cegas.
 - Hoje as regras estão espalhadas:
   - `allowedRoles` em cada action;
   - `canManage` / `canPlan` nas páginas;
-  - `canEditRole` em `components/workspaces/member-management.tsx`.
+  - `canEditRole` em `components/organisms/workspaces/member-actions.tsx`.
 - Criar `server/auth/permissions.ts` com `can(role, action)`, por exemplo `can("ADMIN", "sprint.start")`. Usar a mesma função no servidor (actions) e para esconder botões no cliente.
 - Adicionar o papel **Convidado** (só leitura), comum em produtos grandes.
 - Teste de tabela cobrindo todas as combinações papel × ação.
@@ -384,7 +384,7 @@ Estas mudanças precisam de migração de dados: usar `migrate-mongo` com script
 
 ### 6.2 Atualização otimista e feedback (M)
 
-- `useOptimistic` em todas as ações frequentes: mudar status, marcar subtarefa, comentar, mudar responsável. Hoje cada clique espera o servidor e depois faz `router.refresh()` (`components/tasks/task-detail.tsx`).
+- `useOptimistic` em todas as ações frequentes: mudar status, marcar subtarefa, comentar, mudar responsável. Hoje cada clique espera o servidor e depois faz `router.refresh()` (`components/organisms/tasks/task-detail.tsx`).
 - "Desfazer" no toast após excluir tarefa, comentário ou documento (exclusão adiada por 5 s, ou lixeira 6.3).
 
 ### 6.3 Lixeira (M)
@@ -543,8 +543,8 @@ A API do Claude não tem plano gratuito, mas o custo de um portfólio fica em ce
   - `server/schemas.ts` (reaproveitar no cliente, 6.1);
   - `lib/auth.ts` (1.1, 1.2) e `lib/db.ts` (0.1);
   - `app/w/[workspaceSlug]/projects/[projectKey]/page.tsx` (quadro, 4.1, 4.2);
-  - `components/tasks/task-detail.tsx` (6.2, 8.x);
-  - `components/docs/document-editor.tsx` (4.8, 3.7);
+  - `components/organisms/tasks/task-detail.tsx` (6.2, 8.x);
+  - `components/organisms/docs/document-editor.tsx` (4.8, 3.7);
   - `app/globals.css` (6.5).
 - **Reaproveitar:**
   - `verifyWorkspacePermission` (`server/services/permission.service.ts`) dentro da matriz 1.7;

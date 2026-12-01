@@ -1,10 +1,10 @@
 import { Suspense, ViewTransition } from "react";
-import { StoreHydration } from "@/components/store-hydration";
+import { StoreHydration } from "@/components/providers/store-hydration";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { CommandMenu } from "@/components/command-menu";
+import { CommandMenu } from "@/components/organisms/app/command-menu";
 import { Toaster } from "@/components/ui/sonner";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";

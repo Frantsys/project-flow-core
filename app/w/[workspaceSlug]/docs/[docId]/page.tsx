@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/atoms/reveal";
 import { notFound } from "next/navigation";
 import { getDocuments, getWorkspace, requireUser } from "@/lib/session";
 import { getDocument } from "@/server/services/document.service";
 import { Skeleton } from "@/components/ui/skeleton";
-import { DocumentEditor } from "@/components/docs/document-editor";
+import { DocumentEditor } from "@/components/organisms/docs/document-editor";
 
 export default function DocumentPage({ params }: PageProps<"/w/[workspaceSlug]/docs/[docId]">) {
   return (

@@ -1,4 +1,4 @@
-import { Logo } from "@/components/logo";
+import { Logo } from "@/components/atoms/logo";
 
 export default function AuthLayout({ children }: LayoutProps<"/auth">) {
   return (

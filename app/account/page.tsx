@@ -1,11 +1,11 @@
 import { Suspense } from "react";
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/atoms/reveal";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/session";
 import { getAccount } from "@/server/services/account.service";
-import { AccountSettings } from "@/components/account/account-settings";
-import { AppHeader } from "@/components/app-header";
+import { AccountSettings } from "@/components/organisms/account/account-settings";
+import { AppHeader } from "@/components/organisms/app/app-header";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Minha conta" };

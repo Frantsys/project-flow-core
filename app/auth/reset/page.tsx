@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { ResetPasswordForm } from "@/components/auth/recovery-forms";
+import { ResetPasswordForm } from "@/components/organisms/auth/reset-password-form";
 
 export const metadata: Metadata = { title: "Nova senha", referrer: "no-referrer" };
 

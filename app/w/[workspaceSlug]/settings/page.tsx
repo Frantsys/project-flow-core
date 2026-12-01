@@ -1,5 +1,5 @@
 import { can } from "@/lib/permissions";
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/atoms/reveal";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -12,17 +12,18 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { UserAvatar } from "@/components/user-avatar";
-import { HistoryList } from "@/components/history-list";
-import { DeleteWorkspaceCard, RenameWorkspaceForm } from "@/components/workspaces/workspace-settings-forms";
+import { UserAvatar } from "@/components/atoms/user-avatar";
+import { HistoryList } from "@/components/organisms/app/history-list";
 import {
-  InviteMemberForm,
-  MemberActions,
-  PendingInvitations,
-} from "@/components/workspaces/member-management";
+  DeleteWorkspaceCard,
+  RenameWorkspaceForm,
+} from "@/components/organisms/workspaces/workspace-settings-forms";
+import { InviteMemberForm } from "@/components/organisms/workspaces/invite-member-form";
+import { MemberActions } from "@/components/organisms/workspaces/member-actions";
+import { PendingInvitations } from "@/components/organisms/workspaces/pending-invitations";
 import { getPendingInvitations } from "@/server/services/invitation.service";
 import { listApiTokens } from "@/server/services/public-api.service";
-import { ApiTokens } from "@/components/workspaces/api-tokens";
+import { ApiTokens } from "@/components/organisms/workspaces/api-tokens";
 
 const SITE_URL = process.env.NEXTAUTH_URL || "https://project-flow-core.vercel.app";
 

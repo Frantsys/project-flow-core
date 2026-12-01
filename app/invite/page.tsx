@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/atoms/reveal";
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/session";
 import { getInvitationPreview } from "@/server/services/invitation.service";
-import { InviteCard } from "@/components/workspaces/invite-card";
-import { Logo } from "@/components/logo";
+import { InviteCard } from "@/components/organisms/workspaces/invite-card";
+import { Logo } from "@/components/atoms/logo";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Convite", referrer: "no-referrer" };

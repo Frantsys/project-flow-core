@@ -1,19 +1,20 @@
 import { Suspense } from "react";
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/atoms/reveal";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PartyPopper } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getMyOpenTasks } from "@/server/services/my-work.service";
 import { groupByDue } from "@/lib/my-work";
-import { fullDate, priorityBadge, todayInBrazil } from "@/lib/labels";
+import { fullDate, todayInBrazil } from "@/lib/labels";
 import { cn } from "@/lib/utils";
-import { AppHeader } from "@/components/app-header";
-import { TaskTypeIndicator } from "@/components/projects/task-type";
+import { AppHeader } from "@/components/organisms/app/app-header";
+import { TaskTypeIndicator } from "@/components/atoms/task-type-indicator";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { PriorityBadge } from "@/components/atoms/priority-badge";
 
 export const metadata: Metadata = { title: "Minhas tarefas" };
 
@@ -69,7 +70,6 @@ async function MyTasks() {
       <Card className="gap-0 py-0">
         <ul className="divide-y">
           {group.tasks.map((t) => {
-            const priority = priorityBadge[t.priority];
             return (
               <li key={t.id}>
                 <Link
@@ -80,7 +80,7 @@ async function MyTasks() {
                   <span className="font-mono text-xs font-medium text-text-secondary">{t.code}</span>
                   <span className="min-w-0 flex-1 truncate font-medium">{t.title}</span>
                   <Badge variant="outline">{t.status}</Badge>
-                  <Badge variant={priority.variant}>{priority.label}</Badge>
+                  <PriorityBadge priority={t.priority} />
                   <span
                     className={cn(
                       "w-24 text-right text-xs text-muted-foreground",

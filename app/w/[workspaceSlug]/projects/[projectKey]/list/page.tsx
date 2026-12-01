@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/atoms/reveal";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,16 +7,17 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { getProject, getWorkspace, requireUser } from "@/lib/session";
 import { getSavedViews } from "@/server/services/view.service";
 import { collectTags, filterTasks, parseTaskFilters } from "@/lib/task-filters";
-import { fullDate, priorityBadge, todayInBrazil } from "@/lib/labels";
+import { fullDate, todayInBrazil } from "@/lib/labels";
 import type { TaskDTO } from "@/server/db/types";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { TaskFilterBar } from "@/components/projects/task-filter-bar";
-import { TaskTypeIndicator } from "@/components/projects/task-type";
-import { UserAvatar } from "@/components/user-avatar";
-import { TagChip } from "@/components/tasks/task-tags";
+import { TaskFilterBar } from "@/components/organisms/projects/task-filter-bar";
+import { TaskTypeIndicator } from "@/components/atoms/task-type-indicator";
+import { UserAvatar } from "@/components/atoms/user-avatar";
+import { TagChip } from "@/components/atoms/tag-chip";
+import { PriorityBadge } from "@/components/atoms/priority-badge";
 
 type Query = Promise<Record<string, string | string[] | undefined>>;
 
@@ -153,7 +154,6 @@ async function TaskList({
                 </TableRow>
               )}
               {tasks.map((t) => {
-                const priority = priorityBadge[t.priority];
                 return (
                   <TableRow key={t.id}>
                     <TableCell className="w-28 pl-5">
@@ -182,7 +182,7 @@ async function TaskList({
                       <Badge variant="outline">{statusName.get(t.statusId)}</Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={priority.variant}>{priority.label}</Badge>
+                      <PriorityBadge priority={t.priority} />
                     </TableCell>
                     <TableCell>
                       {t.assignee ? (

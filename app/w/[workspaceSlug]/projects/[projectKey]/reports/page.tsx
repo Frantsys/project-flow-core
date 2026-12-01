@@ -1,11 +1,13 @@
 import { Suspense } from "react";
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/atoms/reveal";
 import { notFound } from "next/navigation";
 import { getProject, getWorkspace, requireUser } from "@/lib/session";
 import { projectMetrics } from "@/lib/project-metrics";
 import { fullDate, todayInBrazil } from "@/lib/labels";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BarList, ChartCard, ColumnChart, Meter, StatTile } from "@/components/reports/charts";
+import { BarList, ChartCard, ColumnChart } from "@/components/molecules/charts";
+import { Meter } from "@/components/atoms/meter";
+import { StatTile } from "@/components/atoms/stat-tile";
 
 export default function ReportsPage({
   params,

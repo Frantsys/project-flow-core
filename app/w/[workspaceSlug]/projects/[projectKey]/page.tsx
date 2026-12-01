@@ -1,12 +1,12 @@
 import { Suspense } from "react";
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/atoms/reveal";
 import { notFound } from "next/navigation";
 import { getProject, getWorkspace, requireUser } from "@/lib/session";
 import { getSavedViews } from "@/server/services/view.service";
 import { can } from "@/lib/permissions";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Board as KanbanBoard } from "@/components/projects/board";
-import { TaskFilterBar } from "@/components/projects/task-filter-bar";
+import { Board as KanbanBoard } from "@/components/organisms/board/board";
+import { TaskFilterBar } from "@/components/organisms/projects/task-filter-bar";
 import { collectTags } from "@/lib/task-filters";
 
 export default function BoardPage({ params }: PageProps<"/w/[workspaceSlug]/projects/[projectKey]">) {

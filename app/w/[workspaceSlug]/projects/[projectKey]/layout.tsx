@@ -5,9 +5,9 @@ import { can } from "@/lib/permissions";
 import { getProject, getWorkspace, requireUser } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ProjectHeader } from "@/components/projects/project-header";
-import { ProjectMenu } from "@/components/projects/project-menu";
-import { CreateTaskDialog } from "@/components/projects/create-task-dialog";
+import { ProjectHeader } from "@/components/organisms/projects/project-header";
+import { ProjectMenu } from "@/components/organisms/projects/project-menu";
+import { CreateTaskDialog } from "@/components/organisms/projects/create-task-dialog";
 
 /**
  * Cabeçalho do projeto (trilha, nome, ações e visões) fica aqui, e não em cada página: ao trocar

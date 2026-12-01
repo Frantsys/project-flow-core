@@ -1,11 +1,11 @@
 import { Suspense } from "react";
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/atoms/reveal";
 import type { Metadata } from "next";
 import { BellOff } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getNotifications } from "@/server/services/notification.service";
-import { AppHeader } from "@/components/app-header";
-import { InboxList } from "@/components/inbox-list";
+import { AppHeader } from "@/components/organisms/app/app-header";
+import { InboxList } from "@/components/organisms/app/inbox-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 

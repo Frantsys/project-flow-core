@@ -11,7 +11,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { NewDocumentButton } from "@/components/docs/new-document-button";
+import { NewDocumentButton } from "@/components/molecules/new-document-button";
 
 export const metadata: Metadata = { title: "Documentos" };
 

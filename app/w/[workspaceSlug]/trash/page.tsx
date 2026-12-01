@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/atoms/reveal";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Trash2 } from "lucide-react";
@@ -8,7 +8,7 @@ import { getTrash } from "@/server/services/trash.service";
 import { TRASH_DAYS } from "@/server/db/models";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TrashList } from "@/components/workspaces/trash-list";
+import { TrashList } from "@/components/organisms/workspaces/trash-list";
 
 export const metadata: Metadata = { title: "Lixeira" };
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { LegalPage } from "@/components/legal-page";
+import { LegalPage } from "@/components/templates/legal-page";
 
 export const metadata: Metadata = {
   title: "Política de privacidade",

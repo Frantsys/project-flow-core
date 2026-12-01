@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getDocuments, getWorkspace, requireUser } from "@/lib/session";
 import { Skeleton } from "@/components/ui/skeleton";
-import { DocTree } from "@/components/docs/doc-tree";
+import { DocTree } from "@/components/organisms/docs/doc-tree";
 
 export default function DocsLayout({ children, params }: LayoutProps<"/w/[workspaceSlug]/docs">) {
   return (

@@ -1,25 +1,26 @@
 import { can } from "@/lib/permissions";
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/atoms/reveal";
 import { collectTags, filterTasks, parseTaskFilters } from "@/lib/task-filters";
-import { TaskFilterBar } from "@/components/projects/task-filter-bar";
+import { TaskFilterBar } from "@/components/organisms/projects/task-filter-bar";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { getProject, getWorkspace, requireUser } from "@/lib/session";
 import { getSavedViews } from "@/server/services/view.service";
-import { fullDate, pointsLabel, priorityBadge, sprintBadge } from "@/lib/labels";
+import { fullDate, pointsLabel, sprintBadge } from "@/lib/labels";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { TaskTypeIndicator } from "@/components/projects/task-type";
-import { CreateSprintDialog } from "@/components/sprints/create-sprint-dialog";
-import { SprintActions } from "@/components/sprints/sprint-actions";
-import { UserAvatar } from "@/components/user-avatar";
+import { TaskTypeIndicator } from "@/components/atoms/task-type-indicator";
+import { CreateSprintDialog } from "@/components/organisms/sprints/create-sprint-dialog";
+import { SprintActions } from "@/components/organisms/sprints/sprint-actions";
+import { UserAvatar } from "@/components/atoms/user-avatar";
 import type { ProjectSprintSummaryDTO, TaskDTO } from "@/server/db/types";
+import { PriorityBadge } from "@/components/atoms/priority-badge";
 
 export default function BacklogPage({
   params,
@@ -189,7 +190,6 @@ function SprintSection({
             </TableHeader>
             <TableBody>
               {tasks.map((task) => {
-                const priority = priorityBadge[task.priority];
                 return (
                   <TableRow key={task.id}>
                     <TableCell className="w-28 pl-5">
@@ -211,7 +211,7 @@ function SprintSection({
                       <Badge variant="outline">{statusName.get(task.statusId)}</Badge>
                     </TableCell>
                     <TableCell className="w-28">
-                      <Badge variant={priority.variant}>{priority.label}</Badge>
+                      <PriorityBadge priority={task.priority} />
                     </TableCell>
                     <TableCell className="w-20 text-text-secondary tabular-nums">
                       {task.storyPoints === null ? "—" : pointsLabel(task.storyPoints)}

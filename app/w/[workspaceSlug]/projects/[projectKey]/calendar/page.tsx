@@ -1,5 +1,5 @@
 import { todayInBrazil } from "@/lib/labels";
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/atoms/reveal";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,8 +12,8 @@ import type { TaskDTO } from "@/server/db/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TaskFilterBar } from "@/components/projects/task-filter-bar";
-import { TaskTypeIndicator } from "@/components/projects/task-type";
+import { TaskFilterBar } from "@/components/organisms/projects/task-filter-bar";
+import { TaskTypeIndicator } from "@/components/atoms/task-type-indicator";
 
 type Query = Promise<Record<string, string | string[] | undefined>>;
 
