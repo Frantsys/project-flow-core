@@ -63,8 +63,10 @@ async function Settings({
 
   const role = workspace.currentUserRole;
   const canManage = can(role, "workspace.update");
-  const invitations = can(role, "member.manage") ? await getPendingInvitations(workspace.id) : [];
-  const apiTokens = canManage ? await listApiTokens(workspace.id) : [];
+  const [invitations, apiTokens] = await Promise.all([
+    can(role, "member.manage") ? getPendingInvitations(workspace.id) : [],
+    canManage ? listApiTokens(workspace.id) : [],
+  ]);
   const info = { id: workspace.id, name: workspace.name, slug: workspace.slug };
   const requested = TABS.find((t) => t === tab);
   const initial =

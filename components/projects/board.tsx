@@ -8,6 +8,7 @@ import { ChevronDown, ChevronRight, GripVertical, Plus, UserRound } from "lucide
 import {
   closestCorners,
   DndContext,
+  DragOverlay,
   PointerSensor,
   useDroppable,
   useSensor,
@@ -97,6 +98,7 @@ export function Board({
   const [columns, setColumns] = useState(() => group(statuses, tasks, groupBy));
   const [snapshot, setSnapshot] = useState<Columns | null>(null);
   const [saving, setSaving] = useState(false);
+  const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
   if (source.tasks !== tasks || source.statuses !== statuses || source.groupBy !== groupBy) {
     setSource({ tasks, statuses, groupBy });
     setColumns(group(statuses, tasks, groupBy));
@@ -146,6 +148,7 @@ export function Board({
   }
 
   async function onDragEnd({ active, over }: DragEndEvent) {
+    setActiveId(null);
     const before = snapshot;
     setSnapshot(null);
     const column = over ? containerOf(over.id) : undefined;
@@ -197,6 +200,7 @@ export function Board({
   };
 
   const nowDate = new Date(now);
+  const activeTask = activeId === null ? undefined : taskById(activeId);
   const visibleIn = (key: string) => {
     const all = columns[key] ?? [];
     return filtering ? filterTasks(all, filters, currentUserId) : all;
@@ -274,10 +278,14 @@ export function Board({
           draggable: "Para mover pelo teclado, use o menu Mover para do card.",
         },
       }}
-      onDragStart={() => setSnapshot(columns)}
+      onDragStart={({ active }) => {
+        setSnapshot(columns);
+        setActiveId(active.id);
+      }}
       onDragOver={onDragOver}
       onDragEnd={onDragEnd}
       onDragCancel={() => {
+        setActiveId(null);
         if (snapshot) setColumns(snapshot);
         setSnapshot(null);
       }}
@@ -380,6 +388,19 @@ export function Board({
           </div>
         )}
       </div>
+      {/* fora do container que rola: o card arrastado não é cortado nem pula de lugar no DOM */}
+      <DragOverlay>
+        {activeTask && (
+          <TaskCard
+            task={activeTask}
+            statuses={statuses}
+            href={`${taskHref}/${activeTask.code}`}
+            now={nowDate}
+            disabled={false}
+            className="cursor-grabbing shadow-lg ring-2 ring-ring/40"
+          />
+        )}
+      </DragOverlay>
     </DndContext>
   );
 }
@@ -440,34 +461,46 @@ function Column({
   );
 }
 
-function SortableTaskCard({
+type TaskCardProps = { task: TaskDTO; statuses: StatusDTO[]; href: string; now: Date; disabled: boolean };
+
+function SortableTaskCard(props: TaskCardProps) {
+  const { listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: props.task.id,
+    disabled: props.disabled,
+  });
+  return (
+    <TaskCard
+      {...props}
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      // arrasta pelo card inteiro (mouse ou toque); Enter no título continua abrindo a tarefa
+      onPointerDown={listeners?.onPointerDown as React.PointerEventHandler<HTMLDivElement> | undefined}
+      // o card de verdade vai no DragOverlay; aqui fica só o lugar reservado
+      className={cn(isDragging && "opacity-40")}
+    />
+  );
+}
+
+function TaskCard({
   task,
   statuses,
   href,
   now,
   disabled,
-}: {
-  task: TaskDTO;
-  statuses: StatusDTO[];
-  href: string;
-  now: Date;
-  disabled: boolean;
-}) {
-  const { listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id, disabled });
+  className,
+  ...rest
+}: TaskCardProps & Omit<React.ComponentProps<typeof Card>, "children">) {
   const priority = priorityBadge[task.priority];
   const due = task.dueDate ? shortDate(task.dueDate, now) : null;
   const overdue = task.dueDate ? new Date(task.dueDate) < now : false;
 
   return (
     <Card
-      ref={setNodeRef}
+      {...rest}
       size="sm"
-      style={{ transform: CSS.Translate.toString(transform), transition }}
-      // arrasta pelo card inteiro (mouse ou toque); Enter no título continua abrindo a tarefa
-      onPointerDown={listeners?.onPointerDown as React.PointerEventHandler<HTMLDivElement> | undefined}
       className={cn(
         "relative touch-manipulation rounded-[10px] shadow-xs transition-[translate,box-shadow,border-color] duration-150 hover:-translate-y-px hover:border-border-strong hover:shadow-sm has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
-        isDragging && "z-20 opacity-80 shadow-lg ring-2 ring-ring/40"
+        className
       )}
     >
       <CardHeader className="flex items-center gap-2">

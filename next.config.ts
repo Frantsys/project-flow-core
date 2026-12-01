@@ -42,6 +42,8 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  // memoização automática: evita re-render do quadro e do chat sem useMemo à mão
+  reactCompiler: true,
   partialPrefetching: true,
   turbopack: {
     rules: {

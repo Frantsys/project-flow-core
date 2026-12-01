@@ -91,6 +91,8 @@ const WorkspaceSchema = new Schema<IWorkspace>(
 );
 
 WorkspaceSchema.index({ "members.userId": 1 });
+// a lista de workspaces da pessoa busca por dono ou membro ($or): sem este, varre a coleção
+WorkspaceSchema.index({ ownerId: 1 });
 
 export const Workspace: Model<IWorkspace> =
   mongoose.models.Workspace || mongoose.model<IWorkspace>("Workspace", WorkspaceSchema);
@@ -286,7 +288,7 @@ const DocumentSchema = new Schema<IDocument>(
     workspaceId: { type: Schema.Types.ObjectId, ref: "Workspace", required: true, index: true },
     projectId: { type: Schema.Types.ObjectId, ref: "Project", default: null, index: true },
     authorId: { type: Schema.Types.ObjectId, ref: "User", required: true },
-    parentDocId: { type: Schema.Types.ObjectId, ref: "Document", default: null },
+    parentDocId: { type: Schema.Types.ObjectId, ref: "Document", default: null, index: true },
     title: { type: String, required: true, trim: true, default: "Sem título" },
     content: { type: String, default: "" },
   },
@@ -592,6 +594,8 @@ const SavedViewSchema = new Schema<ISavedView>(
 );
 
 SavedViewSchema.index({ userId: 1, projectId: 1, createdAt: 1 });
+// excluir projeto ou workspace apaga as visões por projectId, sem userId
+SavedViewSchema.index({ projectId: 1 });
 
 export const SavedView: Model<ISavedView> =
   mongoose.models.SavedView || mongoose.model<ISavedView>("SavedView", SavedViewSchema);

@@ -5,6 +5,12 @@ process.env.MONGODB_URI = inject("mongoUri");
 process.env.MONGODB_DB = "project-flow-test";
 process.env.NEXTAUTH_SECRET = "test-secret";
 
+// fora de uma requisição o after() do Next falha: nos testes roda na hora
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: (fn: () => unknown) => (typeof fn === "function" ? fn() : fn),
+}));
+
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn(), updateTag: vi.fn() }));
 
 // o limite de tentativas lê o IP dos cabeçalhos da requisição

@@ -382,8 +382,8 @@ export function TaskDetail({
               aria-valuemax={task.subtasks.length}
             >
               <div
-                className="h-full bg-primary transition-all"
-                style={{ width: `${(doneCount / task.subtasks.length) * 100}%` }}
+                className="h-full origin-left bg-primary transition-transform duration-300 ease-out"
+                style={{ transform: `scaleX(${doneCount / task.subtasks.length})` }}
               />
             </div>
           )}

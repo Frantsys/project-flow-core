@@ -60,7 +60,10 @@ export function TaskFilterBar({
     if (value && value !== ALL) next.set(key, value);
     else next.delete(key);
     const query = next.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    const url = query ? `${pathname}?${query}` : pathname;
+    // o quadro filtra no cliente: trocar só a URL evita refazer a página no servidor
+    if (grouping) window.history.replaceState(null, "", url);
+    else router.replace(url, { scroll: false });
   }
 
   // texto: espera a pessoa parar de digitar antes de atualizar a URL

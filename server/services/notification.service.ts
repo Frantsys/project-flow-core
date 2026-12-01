@@ -1,5 +1,6 @@
 import "server-only";
 import { Types } from "mongoose";
+import { after } from "next/server";
 import dbConnect from "@/lib/db";
 import { appUrl, sendEmail } from "@/lib/email";
 import { describeNotification } from "@/lib/notification-format";
@@ -35,27 +36,36 @@ export async function notify({ type, recipients, actorId, workspaceId, taskId, t
     ids.map((userId) => ({ userId, type, actorId, workspaceId, taskId: taskId ?? null, title, href }))
   );
 
-  if (EMAIL_TYPES.has(type)) {
-    const [users, actorUser] = await Promise.all([
-      User.find({ _id: { $in: ids }, notifyByEmail: { $ne: false } })
-        .select("email")
-        .lean(),
-      User.findById(actor).select("username").lean(),
-    ]);
-    const text = describeNotification(type, actorUser?.username ?? "Alguém", title);
-    await Promise.all(
-      users.map((u) =>
-        sendEmail({
-          to: u.email,
-          subject: text,
-          intro: `${text}.`,
-          action: { label: "Abrir no Project Flow", url: `${appUrl()}${href}` },
-          footnote: "Para parar de receber estes e-mails, desligue a opção em Minha conta › Notificações.",
-        }).catch((error) => console.error("[email:notify]", error))
-      )
-    );
-  }
+  // e-mail depois da resposta: quem atribuiu ou mencionou não espera o provedor de e-mail
+  if (EMAIL_TYPES.has(type)) after(() => sendNotificationEmails(ids, actor, type, title, href));
   return ids.length;
+}
+
+async function sendNotificationEmails(
+  ids: string[],
+  actor: string,
+  type: NotificationType,
+  title: string,
+  href: string
+) {
+  const [users, actorUser] = await Promise.all([
+    User.find({ _id: { $in: ids }, notifyByEmail: { $ne: false } })
+      .select("email")
+      .lean(),
+    User.findById(actor).select("username").lean(),
+  ]);
+  const text = describeNotification(type, actorUser?.username ?? "Alguém", title);
+  await Promise.all(
+    users.map((u) =>
+      sendEmail({
+        to: u.email,
+        subject: text,
+        intro: `${text}.`,
+        action: { label: "Abrir no Project Flow", url: `${appUrl()}${href}` },
+        footnote: "Para parar de receber estes e-mails, desligue a opção em Minha conta › Notificações.",
+      }).catch((error) => console.error("[email:notify]", error))
+    )
+  );
 }
 
 export interface NotificationDTO {

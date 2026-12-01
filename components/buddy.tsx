@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Sparkles, SendHorizontal, Trash2, X } from "lucide-react";
@@ -8,7 +10,9 @@ import type { ChatMessage } from "@/server/lib/ai";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "@/components/ui/spinner";
-import { Markdown } from "@/components/markdown";
+
+// react-markdown + remark-gfm só baixam quando há texto para mostrar
+const Markdown = dynamic(() => import("@/components/markdown").then((m) => m.Markdown));
 
 const STORAGE_KEY = "pf-buddy";
 const HISTORY = 12;

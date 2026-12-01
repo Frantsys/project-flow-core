@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
 import { Fragment, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -12,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Markdown } from "@/components/markdown";
 import { Spinner } from "@/components/ui/spinner";
 import {
   Breadcrumb,
@@ -40,6 +41,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { NewDocumentButton } from "./new-document-button";
 import type { DocumentDTO } from "@/server/db/types";
+
+// react-markdown + remark-gfm só baixam quando há texto para mostrar
+const Markdown = dynamic(() => import("@/components/markdown").then((m) => m.Markdown));
 
 interface DocumentEditorProps {
   doc: DocumentDTO;

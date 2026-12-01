@@ -213,10 +213,10 @@
 }
 @keyframes pf-shimmer {
   from {
-    background-position: 100% 0;
+    translate: -100% 0;
   }
   to {
-    background-position: -100% 0;
+    translate: 100% 0;
   }
 }
 
@@ -337,6 +337,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* também as entradas de dialog, sheet, popover e menu (tw-animate-css) */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
   ::view-transition-old(*),
   ::view-transition-new(*),
   ::view-transition-group(*) {
