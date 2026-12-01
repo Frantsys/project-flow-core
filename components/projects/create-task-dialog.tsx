@@ -21,10 +21,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import type { StatusDTO, TaskPriority } from "@/server/db/types";
-
-const TYPES = ["TASK", "BUG", "STORY"] as const;
-const PRIORITIES: TaskPriority[] = ["LOW", "MEDIUM", "HIGH", "URGENT"];
+import {
+  TASK_PRIORITIES as PRIORITIES,
+  TASK_TYPES as TYPES,
+  type StatusDTO,
+  type TaskPriority,
+} from "@/server/db/types";
 
 type Errors = Partial<Record<"title" | "statusId" | "storyPoints" | "dueDate", string>>;
 

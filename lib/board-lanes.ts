@@ -1,5 +1,5 @@
 import { priorityBadge, typeLabel } from "./labels";
-import type { TaskDTO, TaskPriority, TaskType } from "@/server/db/types";
+import { TASK_TYPES as TYPES, type TaskDTO, type TaskPriority } from "@/server/db/types";
 
 /** Como o quadro pode ser dividido em faixas (?group=). */
 export const GROUP_OPTIONS = {
@@ -21,7 +21,6 @@ export interface Lane {
 }
 
 const PRIORITIES: TaskPriority[] = ["URGENT", "HIGH", "MEDIUM", "LOW"];
-const TYPES = ["TASK", "BUG", "STORY"] as const satisfies TaskType[];
 export const NONE = "none";
 
 /** Faixa de uma tarefa. Por etiqueta vale a primeira, para cada card aparecer uma vez só. */

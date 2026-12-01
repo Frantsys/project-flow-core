@@ -12,7 +12,6 @@ export const typeLabel: Record<TaskType, string> = {
   TASK: "Tarefa",
   BUG: "Bug",
   STORY: "História",
-  EPIC: "Épico",
 };
 
 export const priorityBadge: Record<

@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
-import { getWorkspace, requireUser } from "@/lib/session";
-import { getProjectByKey } from "@/server/services/project.service";
+import { getProject, getWorkspace, requireUser } from "@/lib/session";
 import { getTaskDetail } from "@/server/services/task.service";
 import { TaskDetail } from "./task-detail";
 import { aiEnabled } from "@/server/lib/ai";
@@ -20,7 +19,7 @@ export async function TaskDetailLoader({
   const user = await requireUser();
   const [workspace, project, task] = await Promise.all([
     getWorkspace(workspaceSlug, user.id),
-    getProjectByKey(workspaceSlug, projectKey, user.id),
+    getProject(workspaceSlug, projectKey, user.id),
     getTaskDetail(workspaceSlug, projectKey, code, user.id),
   ]);
 
@@ -37,8 +36,9 @@ export async function TaskDetailLoader({
   };
 
   return variant === "sheet" ? (
-    <TaskSheet title={`${task.code} ${task.title}`} {...props} />
+    // key: trocar de tarefa com o painel aberto não herda o estado da anterior
+    <TaskSheet key={task.id} title={`${task.code} ${task.title}`} {...props} />
   ) : (
-    <TaskDetail {...props} />
+    <TaskDetail key={task.id} {...props} />
   );
 }

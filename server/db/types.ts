@@ -68,8 +68,11 @@ export interface ProjectDTO {
   updatedAt: string;
 }
 
-export type TaskType = "TASK" | "BUG" | "STORY" | "EPIC";
-export type TaskPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+// Fonte única dos enums: model, zod e interface derivam daqui
+export const TASK_TYPES = ["TASK", "BUG", "STORY"] as const;
+export const TASK_PRIORITIES = ["LOW", "MEDIUM", "HIGH", "URGENT"] as const;
+export type TaskType = (typeof TASK_TYPES)[number];
+export type TaskPriority = (typeof TASK_PRIORITIES)[number];
 export type SprintStatus = "PLANNED" | "ACTIVE" | "COMPLETED";
 
 export interface TaskDTO {

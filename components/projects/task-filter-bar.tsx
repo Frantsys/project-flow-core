@@ -8,14 +8,13 @@ import { GROUP_OPTIONS, parseGroupBy } from "@/lib/board-lanes";
 import type { SavedViewDTO } from "@/lib/saved-views";
 import { SavedViews } from "./saved-views";
 import { priorityBadge, typeLabel } from "@/lib/labels";
-import type { TaskPriority, TaskType, WorkspaceMemberDTO } from "@/server/db/types";
+import { TASK_TYPES as TYPES, type TaskPriority, type WorkspaceMemberDTO } from "@/server/db/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const ALL = "all";
 const PRIORITIES: TaskPriority[] = ["URGENT", "HIGH", "MEDIUM", "LOW"];
-const TYPES: TaskType[] = ["TASK", "BUG", "STORY"];
 
 /**
  * Barra de filtros; o estado fica na URL (?q=&assignee=&priority=&type=&tag=).
@@ -42,11 +41,14 @@ export function TaskFilterBar({
   const params = useSearchParams();
   const filters = parseTaskFilters((k) => params.get(k));
   const [q, setQ] = useState(filters.q);
-  // a busca mudou por fora (visão salva, limpar): o campo acompanha
+  // a busca mudou por fora (visão salva, limpar): o campo acompanha. A URL que o próprio campo
+  // mandou não conta, senão a resposta atrasada apagaria o que foi digitado depois
+  const [sentQ, setSentQ] = useState(filters.q);
   const [lastQ, setLastQ] = useState(filters.q);
   if (filters.q !== lastQ) {
     setLastQ(filters.q);
-    setQ(filters.q);
+    if (filters.q !== sentQ) setQ(filters.q);
+    setSentQ(filters.q);
   }
   const groupBy = parseGroupBy(params.get("group"));
   const [open, setOpen] = useState(false);
@@ -63,10 +65,15 @@ export function TaskFilterBar({
 
   // texto: espera a pessoa parar de digitar antes de atualizar a URL
   useEffect(() => {
-    if (q.trim() === filters.q) return;
-    const timer = setTimeout(() => set("q", q.trim() || null), 250);
+    const next = q.trim();
+    if (next === filters.q) return;
+    const timer = setTimeout(() => {
+      setSentQ(next);
+      set("q", next || null);
+    }, 250);
     return () => clearTimeout(timer);
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `set` muda a cada render; só o texto importa
+  }, [q, filters.q]);
 
   return (
     <div className="flex flex-col gap-2">

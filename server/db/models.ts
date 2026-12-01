@@ -1,5 +1,5 @@
 import mongoose, { Document, Model, Schema, Types } from "mongoose";
-import { SprintStatus, TaskPriority, TaskType } from "./types";
+import { SprintStatus, TASK_PRIORITIES, TASK_TYPES, TaskPriority, TaskType } from "./types";
 
 /**
  *  Uso de Schema e Model mongoose para mapear entidades definidas no arquivo de modelo-er
@@ -242,14 +242,14 @@ const TaskSchema = new Schema<ITask>(
     description: { type: String, default: "" },
     type: {
       type: String,
-      enum: ["TASK", "BUG", "STORY"],
+      enum: TASK_TYPES,
       default: "TASK",
     },
     statusId: { type: Schema.Types.ObjectId, required: true },
     rank: { type: String, default: "" },
     priority: {
       type: String,
-      enum: ["LOW", "MEDIUM", "HIGH", "URGENT"],
+      enum: TASK_PRIORITIES,
       default: "MEDIUM",
     },
     storyPoints: { type: Number, default: null },

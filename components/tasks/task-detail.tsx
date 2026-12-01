@@ -46,18 +46,18 @@ import { TaskTypeIndicator } from "@/components/projects/task-type";
 import { TaskComments } from "./task-comments";
 import { AiSubtaskSuggestions, AiSummary } from "./task-ai";
 import { useRefreshOnFocus } from "@/hooks/use-refresh-on-focus";
-import type {
-  ProjectSprintSummaryDTO,
-  TaskDetailDTO,
-  StatusDTO,
-  TaskPriority,
-  WorkspaceMemberDTO,
+import {
+  TASK_PRIORITIES as PRIORITIES,
+  TASK_TYPES as TYPES,
+  type ProjectSprintSummaryDTO,
+  type TaskDetailDTO,
+  type StatusDTO,
+  type TaskPriority,
+  type WorkspaceMemberDTO,
 } from "@/server/db/types";
 import type { WorkspaceRole } from "@/server/db/models";
 
 const NONE = "none"; // o Select do Radix não aceita valor vazio
-const TYPES = ["TASK", "BUG", "STORY"] as const;
-const PRIORITIES: TaskPriority[] = ["LOW", "MEDIUM", "HIGH", "URGENT"];
 
 type ActionResultLike = { success: true } | { success: false; error: string };
 
@@ -89,6 +89,14 @@ export function TaskDetail({
   useRefreshOnFocus();
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description);
+  // o servidor mudou (outra pessoa editou, refresh ao focar): o campo segue o valor novo,
+  // senão um blur sem mudança gravaria o texto antigo por cima
+  const [seen, setSeen] = useState({ title: task.title, description: task.description });
+  if (seen.title !== task.title || seen.description !== task.description) {
+    if (seen.title !== task.title) setTitle(task.title);
+    if (seen.description !== task.description) setDescription(task.description);
+    setSeen({ title: task.title, description: task.description });
+  }
   const [newSubtask, setNewSubtask] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -292,6 +300,7 @@ export function TaskDetail({
               inputMode="numeric"
               min={0}
               max={100}
+              key={task.storyPoints ?? ""}
               defaultValue={task.storyPoints ?? ""}
               className="max-w-28"
               onBlur={(e) => {
@@ -310,6 +319,7 @@ export function TaskDetail({
               id="task-due"
               label="Prazo"
               placeholder="Sem prazo"
+              key={task.dueDate ?? ""}
               defaultValue={task.dueDate?.slice(0, 10) ?? ""}
               className="max-w-56"
               onChange={(iso) => update({ dueDate: iso || null })}

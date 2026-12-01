@@ -96,6 +96,7 @@ export function Board({
   const [source, setSource] = useState({ tasks, statuses, groupBy });
   const [columns, setColumns] = useState(() => group(statuses, tasks, groupBy));
   const [snapshot, setSnapshot] = useState<Columns | null>(null);
+  const [saving, setSaving] = useState(false);
   if (source.tasks !== tasks || source.statuses !== statuses || source.groupBy !== groupBy) {
     setSource({ tasks, statuses, groupBy });
     setColumns(group(statuses, tasks, groupBy));
@@ -105,8 +106,8 @@ export function Board({
   const containerOf = (id: UniqueIdentifier) =>
     id in columns ? String(id) : Object.keys(columns).find((c) => columns[c]!.some((t) => t.id === id));
 
-  // sem tempo real: busca de novo ao voltar para a aba, mas nunca no meio de um arraste
-  useRefreshOnFocus(!snapshot);
+  // sem tempo real: busca de novo ao voltar para a aba, mas nunca no meio de um arraste ou gravação
+  useRefreshOnFocus(!snapshot && !saving);
 
   const sensors = useSensors(
     // 6 px antes de começar: um clique simples continua abrindo a tarefa
@@ -172,16 +173,16 @@ export function Board({
     if (original[0] === column && originalAfter === afterTaskId) return; // soltou onde estava
 
     const taskId = String(active.id);
+    setSaving(true);
     const result = await moveTaskAction({ taskId, statusId: statusOf(column), afterTaskId });
     const lane = laneOfKey(column);
     const change = groupBy && lane !== laneOfKey(original[0]) ? laneChange(groupBy, lane!) : null;
     const second = result.success && change ? await updateTaskAction({ taskId, ...change }) : result;
-    if (!second.success) {
-      setColumns(before);
-      toast.error(second.error);
-      return;
-    }
-    router.refresh();
+    setSaving(false);
+    if (!second.success) toast.error(second.error);
+    // o movimento já gravou e só a troca de faixa falhou: o servidor manda, não o "antes" local
+    if (!result.success) setColumns(before);
+    else router.refresh();
   }
 
   const announcements: Announcements = {

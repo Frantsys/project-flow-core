@@ -1,4 +1,10 @@
-import type { TaskDTO, TaskPriority, TaskType } from "@/server/db/types";
+import {
+  TASK_PRIORITIES as PRIORITIES,
+  TASK_TYPES as TYPES,
+  type TaskDTO,
+  type TaskPriority,
+  type TaskType,
+} from "@/server/db/types";
 
 /** Filtros do quadro e do backlog, guardados na URL para poderem ser compartilhados por link. */
 export interface TaskFilters {
@@ -10,10 +16,7 @@ export interface TaskFilters {
   tag: string | null;
 }
 
-const PRIORITIES: TaskPriority[] = ["LOW", "MEDIUM", "HIGH", "URGENT"];
-const TYPES: TaskType[] = ["TASK", "BUG", "STORY"];
-
-const oneOf = <T extends string>(value: string | null | undefined, options: T[]) =>
+const oneOf = <T extends string>(value: string | null | undefined, options: readonly T[]) =>
   options.includes(value as T) ? (value as T) : null;
 
 export function parseTaskFilters(get: (key: string) => string | null | undefined): TaskFilters {

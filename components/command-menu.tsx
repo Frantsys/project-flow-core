@@ -95,8 +95,8 @@ export function CommandMenu() {
     const timer = setTimeout(async () => {
       setLoading(true);
       const result = await searchAction({ q });
-      if (stale) return;
       setLoading(false);
+      if (stale) return;
       setResults(result.success ? result.data : []);
     }, 200);
     return () => {

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { STATUS_COLOR_KEYS } from "@/lib/status-colors";
+import { TASK_PRIORITIES, TASK_TYPES } from "@/server/db/types";
 
 const usernameField = z
   .string()
@@ -138,9 +139,8 @@ export const deleteProjectSchema = z.object({
 
 export type DeleteProjectInput = z.infer<typeof deleteProjectSchema>;
 
-// O model Task aceita só estes tipos (EPIC ainda não existe no schema do Mongo)
-export const taskTypeSchema = z.enum(["TASK", "BUG", "STORY"]);
-export const taskPrioritySchema = z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]);
+export const taskTypeSchema = z.enum(TASK_TYPES);
+export const taskPrioritySchema = z.enum(TASK_PRIORITIES);
 
 export const createTaskSchema = z.object({
   projectId: z.string().regex(objectIdRegex, "ID de projeto inválido."),
