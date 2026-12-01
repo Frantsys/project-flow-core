@@ -3,9 +3,20 @@
 import { useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { File, FileArchive, FileImage, FileText, Paperclip, Trash2, Upload } from "lucide-react";
-import { deleteAttachmentAction, uploadAttachmentAction } from "@/server/actions/document.actions";
-import { MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_DOCUMENT } from "@/server/schemas/document";
+import {
+  File,
+  FileArchive,
+  FileImage,
+  FileText,
+  Paperclip,
+  TextCursorInput,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import { deleteAttachmentAction } from "@/server/actions/document.actions";
+import { MAX_ATTACHMENTS_PER_DOCUMENT } from "@/server/schemas/document";
+import { attachmentUrl, useAttachmentUpload } from "@/hooks/use-attachment-upload";
+import { attachmentMarkdown } from "@/lib/markdown-edit";
 import type { AttachmentDTO } from "@/server/db/types";
 import { fileSize } from "@/lib/labels";
 import { timeAgo } from "@/lib/history-format";
@@ -37,42 +48,23 @@ function iconFor(type: string) {
 export function DocumentAttachments({
   documentId,
   attachments,
+  onInsert,
 }: {
   documentId: string;
   attachments: AttachmentDTO[];
+  /** Põe o Markdown do anexo no texto (imagem aparece; o resto vira link). */
+  onInsert?: (markdown: string) => void;
 }) {
   const router = useRouter();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(0);
+  const { upload, uploading } = useAttachmentUpload(documentId, attachments.length);
   const [dragging, setDragging] = useState(false);
   const [removing, setRemoving] = useState<AttachmentDTO | null>(null);
   const [pending, startTransition] = useTransition();
   const full = attachments.length >= MAX_ATTACHMENTS_PER_DOCUMENT;
 
-  async function send(files: File[]) {
-    const room = MAX_ATTACHMENTS_PER_DOCUMENT - attachments.length;
-    if (files.length > room) toast.error(`Cabem só mais ${room} anexo(s) neste documento.`);
-    const accepted = files.slice(0, Math.max(0, room)).filter((f) => {
-      if (f.size <= MAX_ATTACHMENT_BYTES) return true;
-      toast.error(`“${f.name}” passa de 4 MB.`);
-      return false;
-    });
-    if (accepted.length === 0) return;
-
-    setUploading(accepted.length);
-    let ok = 0;
-    for (const file of accepted) {
-      const result = await uploadAttachmentAction({ documentId, file });
-      if (result.success) ok++;
-      else toast.error(`“${file.name}”: ${result.error}`);
-      setUploading((n) => n - 1);
-    }
-    if (ok > 0) {
-      toast.success(ok === 1 ? "Arquivo anexado." : `${ok} arquivos anexados.`);
-      router.refresh();
-    }
-  }
+  const send = (files: File[]) => upload(files);
 
   function onDrop(e: React.DragEvent) {
     e.preventDefault();
@@ -142,7 +134,7 @@ export function DocumentAttachments({
                 <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <a
-                    href={`/api/documents/${documentId}/attachments/${a.id}`}
+                    href={attachmentUrl(documentId, a.id)}
                     target="_blank"
                     rel="noopener"
                     className="block truncate text-sm font-medium underline-offset-4 hover:underline"
@@ -154,6 +146,26 @@ export function DocumentAttachments({
                     {a.uploadedBy && ` · ${a.uploadedBy}`} · {timeAgo(a.createdAt)}
                   </p>
                 </div>
+                {onInsert && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-muted-foreground"
+                    onClick={() =>
+                      onInsert(
+                        attachmentMarkdown({
+                          name: a.name,
+                          url: attachmentUrl(documentId, a.id),
+                          contentType: a.contentType,
+                        })
+                      )
+                    }
+                  >
+                    <TextCursorInput aria-hidden="true" />
+                    <span className="max-sm:sr-only">Inserir no texto</span>
+                    <span className="sr-only">: {a.name}</span>
+                  </Button>
+                )}
                 <Button
                   variant="ghost"
                   size="icon-sm"

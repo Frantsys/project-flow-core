@@ -29,6 +29,11 @@ const components: Components = {
   th: styled("th", "border border-border bg-muted px-3 py-1.5 text-left font-semibold"),
   td: styled("td", "border border-border px-3 py-1.5"),
   hr: () => <hr className="my-6 border-border" />,
+  // imagens anexadas ao documento (mesma origem); alt vem do nome do arquivo
+  img: ({ node: _node, alt, ...props }) => (
+    // eslint-disable-next-line @next/next/no-img-element -- anexo privado servido pela rota do app, sem otimizador
+    <img alt={alt ?? ""} loading="lazy" className="my-4 h-auto max-w-full rounded-md border" {...props} />
+  ),
   a: ({ node: _node, href, ...props }) => (
     <a
       href={href}

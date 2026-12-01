@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 
-import { Fragment, useEffect, useState, useTransition } from "react";
+import { Fragment, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -12,7 +12,6 @@ import { undoToast } from "@/lib/undo-toast";
 import { timeAgo } from "@/lib/history-format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -41,10 +40,15 @@ import {
 } from "@/components/ui/alert-dialog";
 import { NewDocumentButton } from "@/components/molecules/new-document-button";
 import { DocumentAttachments } from "@/components/organisms/docs/document-attachments";
+import { MarkdownEditor, type MarkdownEditorHandle } from "@/components/organisms/docs/markdown-editor";
+import { textStats } from "@/lib/markdown-edit";
+import { cn } from "@/lib/utils";
 import type { DocumentDTO } from "@/server/db/types";
 
 // react-markdown + remark-gfm só baixam quando há texto para mostrar
 const Markdown = dynamic(() => import("@/components/atoms/markdown").then((m) => m.Markdown));
+
+type Mode = "write" | "split" | "preview";
 
 interface DocumentEditorProps {
   doc: DocumentDTO;
@@ -54,8 +58,8 @@ interface DocumentEditorProps {
 }
 
 /**
- * Editor de documento em texto (Markdown). Salva com o botão ou Ctrl+S, e avisa antes de sair
- * com alterações não salvas.
+ * Editor de documento em texto (Markdown). Escrever, dividido (texto e visualização lado a lado)
+ * ou só visualizar. Salva com o botão ou Ctrl+S, e avisa antes de sair com alterações não salvas.
  */
 export function DocumentEditor({ doc, workspace, ancestors, childCount }: DocumentEditorProps) {
   const router = useRouter();
@@ -66,7 +70,9 @@ export function DocumentEditor({ doc, workspace, ancestors, childCount }: Docume
   const [error, setError] = useState<string>();
   const [confirmDelete, setConfirmDelete] = useState(false);
   // documento com texto abre para leitura; vazio abre para escrever
-  const [mode, setMode] = useState<"write" | "preview">(doc.content.trim() ? "preview" : "write");
+  const [mode, setMode] = useState<Mode>(doc.content.trim() ? "preview" : "write");
+  const editor = useRef<MarkdownEditorHandle>(null);
+  const stats = textStats(content);
   // versão que outra pessoa salvou enquanto esta estava aberta
   const [conflict, setConflict] = useState<{ title: string; content: string; updatedAt: string } | null>(
     null
@@ -119,7 +125,7 @@ export function DocumentEditor({ doc, workspace, ancestors, childCount }: Docume
   });
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col">
+    <div className="@container flex min-w-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b px-6 py-2.5 text-[13px] text-muted-foreground">
         <Breadcrumb>
           <BreadcrumbList>
@@ -184,7 +190,12 @@ export function DocumentEditor({ doc, workspace, ancestors, childCount }: Docume
         </DropdownMenu>
       </div>
 
-      <article className="mx-auto flex w-full max-w-[720px] flex-1 flex-col gap-4 px-6 py-10">
+      <article
+        className={cn(
+          "mx-auto flex w-full flex-1 flex-col gap-4 px-6 py-10 transition-[max-width] duration-300 motion-reduce:transition-none",
+          mode === "split" ? "max-w-[1280px]" : "max-w-[760px]"
+        )}
+      >
         <label htmlFor="doc-title" className="sr-only">
           Título
         </label>
@@ -201,22 +212,46 @@ export function DocumentEditor({ doc, workspace, ancestors, childCount }: Docume
             {error}
           </p>
         )}
-        <Tabs value={mode} onValueChange={(v) => setMode(v as "write" | "preview")} className="flex-1 gap-3">
-          <TabsList>
-            <TabsTrigger value="write">Escrever</TabsTrigger>
-            <TabsTrigger value="preview">Visualizar</TabsTrigger>
-          </TabsList>
+        <Tabs value={mode} onValueChange={(v) => setMode(v as Mode)} className="flex-1 gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <TabsList>
+              <TabsTrigger value="write">Escrever</TabsTrigger>
+              {/* lado a lado só quando a área do documento é larga (container query, não a tela) */}
+              <TabsTrigger value="split" className="@max-4xl:hidden">
+                Dividido
+              </TabsTrigger>
+              <TabsTrigger value="preview">Visualizar</TabsTrigger>
+            </TabsList>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {stats.words} {stats.words === 1 ? "palavra" : "palavras"} · {stats.minutes} min de leitura
+            </span>
+          </div>
           <TabsContent value="write" className="flex flex-col">
-            <label htmlFor="doc-content" className="sr-only">
-              Conteúdo
-            </label>
-            <Textarea
-              id="doc-content"
+            <MarkdownEditor
+              ref={editor}
               value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder="Escreva aqui. Markdown é aceito: # títulos, - listas, **negrito**, - [ ] tarefas, tabelas."
-              className="min-h-[60svh] flex-1 resize-none border-transparent px-1 text-[15px] leading-relaxed shadow-none focus-visible:border-input"
+              onChange={setContent}
+              documentId={doc.id}
+              attachmentCount={doc.attachments.length}
+              className="flex-1"
             />
+          </TabsContent>
+          <TabsContent value="split" className="grid gap-6 @4xl:grid-cols-2">
+            <MarkdownEditor
+              ref={editor}
+              value={content}
+              onChange={setContent}
+              documentId={doc.id}
+              attachmentCount={doc.attachments.length}
+              className="min-w-0"
+            />
+            <div className="min-h-[60svh] min-w-0 border-l pl-6" aria-label="Visualização">
+              {content.trim() ? (
+                <Markdown>{content}</Markdown>
+              ) : (
+                <p className="text-sm text-muted-foreground">Nada escrito ainda.</p>
+              )}
+            </div>
           </TabsContent>
           <TabsContent value="preview" className="min-h-[60svh] px-1">
             {content.trim() ? (
@@ -226,7 +261,17 @@ export function DocumentEditor({ doc, workspace, ancestors, childCount }: Docume
             )}
           </TabsContent>
         </Tabs>
-        <DocumentAttachments documentId={doc.id} attachments={doc.attachments} />
+        <DocumentAttachments
+          documentId={doc.id}
+          attachments={doc.attachments}
+          onInsert={(md) => {
+            // no modo leitura não há texto para receber: abre a escrita e insere quando montar
+            if (mode === "preview") {
+              setMode("write");
+              requestAnimationFrame(() => editor.current?.insert(md));
+            } else editor.current?.insert(md);
+          }}
+        />
       </article>
 
       <AlertDialog open={!!conflict} onOpenChange={(open) => !open && setConflict(null)}>
