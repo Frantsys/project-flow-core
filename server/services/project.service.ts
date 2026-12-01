@@ -27,6 +27,7 @@ import type { z } from "zod";
 import { fail, isDuplicateKey } from "../lib/errors";
 import { requirePermission } from "./permission.service";
 import { recordHistory } from "./history.service";
+import { deleteAttachmentsWhere } from "./attachment.service";
 import type {
   createProjectSchema,
   updateProjectSchema,
@@ -341,10 +342,11 @@ export async function deleteProject(userId: string, input: z.output<typeof delet
   const { projectId } = input;
   const { project, role } = await loadProjectForManager(projectId, userId);
 
-  const [tasks, sprints, documents] = await Promise.all([
+  const [tasks, sprints, documents, trashedDocs] = await Promise.all([
     Task.find({ projectId }).select("_id").lean<IdOnlyLean[]>(),
     Sprint.find({ projectId }).select("_id").lean<IdOnlyLean[]>(),
     DocumentModel.find({ projectId }).select("_id").lean<IdOnlyLean[]>(),
+    TrashItem.find({ projectId, kind: "DOCUMENT" }).select("items._id").lean<{ items: IdOnlyLean[] }[]>(),
   ]);
   const relatedIds = [project._id, ...tasks, ...sprints, ...documents].map((d) =>
     d instanceof Types.ObjectId ? d : d._id
@@ -362,6 +364,10 @@ export async function deleteProject(userId: string, input: z.output<typeof delet
       { session }
     );
     await Project.deleteOne({ _id: projectId }, { session });
+  });
+  // GridFS não entra na transação: os anexos saem depois que os documentos já não existem
+  await deleteAttachmentsWhere({
+    documentIds: [...documents, ...trashedDocs.flatMap((t) => t.items)].map((d) => d._id),
   });
 
   // depois da transação (que apaga o histórico do projeto) e sem projectId: fica no feed do workspace

@@ -26,6 +26,7 @@ import type { CreateWorkspaceInput, UpdateWorkspaceInput } from "../schemas";
 import { generateWorkspaceSlug } from "@/lib/utils";
 import { fail } from "../lib/errors";
 import { requirePermission } from "./permission.service";
+import { deleteAttachmentsWhere } from "./attachment.service";
 import { inTransaction } from "../lib/transaction";
 
 export async function getUserWorkspaces(userId: string): Promise<WorkspaceSummaryDTO[]> {
@@ -223,6 +224,8 @@ export async function deleteWorkspace(userId: string, workspaceId: string) {
     await Project.deleteMany({ workspaceId }, { session });
     await Workspace.deleteOne({ _id: workspaceId }, { session });
   });
+  // GridFS não entra na transação: os anexos saem depois que o workspace já não existe
+  await deleteAttachmentsWhere({ workspaceId });
 
   return { id: workspace._id.toString(), name: workspace.name };
 }

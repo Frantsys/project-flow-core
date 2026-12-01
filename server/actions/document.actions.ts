@@ -3,7 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { createAction } from "../lib/action";
 import { createDocument, updateDocument, deleteDocument } from "../services/document.service";
-import { createDocumentSchema, documentIdSchema, updateDocumentSchema } from "../schemas";
+import { deleteAttachment, uploadAttachment } from "../services/attachment.service";
+import {
+  attachmentRefSchema,
+  createDocumentSchema,
+  documentIdSchema,
+  updateDocumentSchema,
+  uploadAttachmentSchema,
+} from "../schemas";
 
 function revalidateDocs() {
   revalidatePath("/w/[workspaceSlug]/docs", "layout");
@@ -34,6 +41,27 @@ export const deleteDocumentAction = createAction({
   schema: documentIdSchema,
   handler: async (input, { userId }) => {
     const result = await deleteDocument(userId, input);
+    revalidateDocs();
+    return result;
+  },
+});
+
+/** Anexa um arquivo (até 4 MB) ao documento. O cliente manda { documentId, file }. */
+export const uploadAttachmentAction = createAction({
+  name: "document.uploadAttachment",
+  schema: uploadAttachmentSchema,
+  handler: async (input, { userId }) => {
+    const result = await uploadAttachment(userId, input);
+    revalidateDocs();
+    return result;
+  },
+});
+
+export const deleteAttachmentAction = createAction({
+  name: "document.deleteAttachment",
+  schema: attachmentRefSchema,
+  handler: async (input, { userId }) => {
+    const result = await deleteAttachment(userId, input);
     revalidateDocs();
     return result;
   },

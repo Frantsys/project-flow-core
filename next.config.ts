@@ -40,6 +40,8 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     agentFeedback: true,
+    // anexos de documentos vão por server action: arquivo de até 4 MB mais o envelope do formulário
+    serverActions: { bodySizeLimit: "5mb" },
   },
   cacheComponents: true,
   // memoização automática: evita re-render do quadro e do chat sem useMemo à mão

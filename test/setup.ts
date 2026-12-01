@@ -37,7 +37,13 @@ afterEach(async () => {
   const mongoose = await dbConnect();
   const { actAs } = await import("./session-state");
   actAs(null);
-  await Promise.all(Object.values(mongoose.connection.collections).map((c) => c.deleteMany({})));
+  await Promise.all([
+    ...Object.values(mongoose.connection.collections).map((c) => c.deleteMany({})),
+    // anexos (GridFS) não têm model do mongoose
+    ...["attachments.files", "attachments.chunks"].map((c) =>
+      mongoose.connection.db!.collection(c).deleteMany({})
+    ),
+  ]);
 });
 
 afterAll(async () => {

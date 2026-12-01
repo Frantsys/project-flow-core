@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isVerifiedOAuthEmail } from "@/lib/oauth-email";
 import { suggestKey } from "@/lib/project-key";
-import { initials, shortDate } from "@/lib/labels";
+import { fileSize, initials, shortDate } from "@/lib/labels";
 import { describeHistory, timeAgo } from "@/lib/history-format";
 import type { HistoryEntryDTO } from "@/server/db/types";
 
@@ -103,5 +103,13 @@ describe("timeAgo", () => {
     expect(timeAgo("2026-11-25T14:59:40Z", now)).toBe("agora");
     expect(timeAgo("2026-11-25T14:48:00Z", now)).toBe("há 12 minutos");
     expect(timeAgo("2026-11-24T15:00:00Z", now)).toBe("ontem");
+  });
+});
+
+describe("fileSize", () => {
+  it("usa B, KB e MB com vírgula decimal", () => {
+    expect(fileSize(820)).toBe("820 B");
+    expect(fileSize(12 * 1024)).toBe("12 KB");
+    expect(fileSize(3.4 * 1024 * 1024)).toBe("3,4 MB");
   });
 });

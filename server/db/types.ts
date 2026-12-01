@@ -177,6 +177,17 @@ export interface DocumentSummaryDTO {
 export interface DocumentDTO extends DocumentSummaryDTO {
   content: string;
   author: PersonDTO | null;
+  attachments: AttachmentDTO[];
+}
+
+/** Arquivo anexado a um documento (guardado no GridFS do MongoDB). */
+export interface AttachmentDTO {
+  id: string;
+  name: string;
+  contentType: string;
+  size: number;
+  uploadedBy: string | null;
+  createdAt: string;
 }
 
 export interface TrashItemDTO {

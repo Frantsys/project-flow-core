@@ -23,3 +23,21 @@ export const updateDocumentSchema = z.object({
 export const documentIdSchema = z.object({
   documentId: z.string().regex(objectIdRegex, "ID de documento inválido."),
 });
+
+/** Limite por arquivo: a Vercel aceita até 4,5 MB no corpo da requisição. */
+export const MAX_ATTACHMENT_BYTES = 4 * 1024 * 1024;
+export const MAX_ATTACHMENTS_PER_DOCUMENT = 20;
+
+export const uploadAttachmentSchema = z.object({
+  documentId: z.string().regex(objectIdRegex, "ID de documento inválido."),
+  file: z
+    .instanceof(File, { message: "Escolha um arquivo." })
+    .refine((f) => f.size > 0, "O arquivo está vazio.")
+    .refine((f) => f.size <= MAX_ATTACHMENT_BYTES, "O arquivo passa de 4 MB.")
+    .refine((f) => f.name.trim().length > 0 && f.name.length <= 200, "Nome de arquivo inválido."),
+});
+
+export const attachmentRefSchema = z.object({
+  documentId: z.string().regex(objectIdRegex, "ID de documento inválido."),
+  attachmentId: z.string().regex(objectIdRegex, "ID de anexo inválido."),
+});

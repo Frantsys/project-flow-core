@@ -78,3 +78,10 @@ export function tagColor(tag: string) {
   for (const ch of tag.toLocaleLowerCase("pt-BR")) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
   return TAG_COLORS[hash % TAG_COLORS.length]!;
 }
+
+/** "820 B", "12 KB", "3,4 MB". */
+export function fileSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB`;
+}

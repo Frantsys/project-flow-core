@@ -8,6 +8,7 @@ import { fail } from "../lib/errors";
 import { requirePermission } from "./permission.service";
 import { recordHistory } from "./history.service";
 import { trashDocuments } from "./trash.service";
+import { listAttachments } from "./attachment.service";
 import type { createDocumentSchema, updateDocumentSchema, documentIdSchema } from "../schemas";
 
 interface DocLean {
@@ -69,6 +70,7 @@ export async function getDocument(
   return {
     ...summary(doc),
     content: doc.content ?? "",
+    attachments: await listAttachments(doc._id),
     author: doc.authorId
       ? { id: doc.authorId._id.toString(), name: doc.authorId.username, image: doc.authorId.image ?? null }
       : null,

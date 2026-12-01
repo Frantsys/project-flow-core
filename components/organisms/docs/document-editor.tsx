@@ -40,6 +40,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { NewDocumentButton } from "@/components/molecules/new-document-button";
+import { DocumentAttachments } from "@/components/organisms/docs/document-attachments";
 import type { DocumentDTO } from "@/server/db/types";
 
 // react-markdown + remark-gfm só baixam quando há texto para mostrar
@@ -225,6 +226,7 @@ export function DocumentEditor({ doc, workspace, ancestors, childCount }: Docume
             )}
           </TabsContent>
         </Tabs>
+        <DocumentAttachments documentId={doc.id} attachments={doc.attachments} />
       </article>
 
       <AlertDialog open={!!conflict} onOpenChange={(open) => !open && setConflict(null)}>
