@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { apiError, authenticateApi } from "@/server/lib/api-auth";
+import { apiError, authenticateApi } from "@/server/http/api-auth";
 import { listTasks } from "@/server/services/public-api.service";
 
 /** GET /api/v1/projects/{key}/tasks?status=&limit=&offset= : tarefas do projeto, paginadas. */

@@ -1,6 +1,9 @@
+import "server-only";
 import { Types } from "mongoose";
 import { Workspace, WorkspaceRole } from "../db/models";
 import dbConnect from "@/lib/db";
+import { PERMISSIONS, type Permission } from "@/lib/permissions";
+import { fail } from "../lib/errors";
 
 interface WorkspaceMemberLean {
   _id: string;
@@ -80,4 +83,19 @@ export function canMutateOwnedResource(params: {
   }
 
   return creatorId === userId;
+}
+
+/** Garante que o papel do usuário no workspace tem a permissão e devolve o papel; senão interrompe a action. */
+export async function requirePermission(
+  workspaceId: string,
+  userId: string,
+  permission: Permission
+): Promise<WorkspaceRole> {
+  const result = await verifyWorkspacePermission({
+    workspaceId,
+    userId,
+    allowedRoles: [...PERMISSIONS[permission]],
+  });
+  if (!result.authorized) fail(result.error);
+  return result.role;
 }

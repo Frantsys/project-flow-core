@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { authenticateApi } from "@/server/lib/api-auth";
+import { authenticateApi } from "@/server/http/api-auth";
 import { listProjects } from "@/server/services/public-api.service";
 
 /** GET /api/v1/projects: projetos do workspace do token. */

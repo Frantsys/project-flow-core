@@ -107,3 +107,11 @@ export async function countUnread(userId: string) {
   await dbConnect();
   return Notification.countDocuments({ userId, readAt: null });
 }
+
+/** Marca como lidas as notificações dadas, ou todas se `ids` vier vazio. Só as da própria pessoa. */
+export async function markNotificationsRead(userId: string, ids: string[]) {
+  await dbConnect();
+  const filter = ids.length ? { userId, _id: { $in: ids }, readAt: null } : { userId, readAt: null };
+  const result = await Notification.updateMany(filter, { $set: { readAt: new Date() } });
+  return { updated: result.modifiedCount };
+}

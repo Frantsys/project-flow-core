@@ -4,24 +4,7 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import type { ActionResult } from "@/types";
 
-/**
- * Erro esperado de regra de negócio ("Sprint não encontrada", "Sem permissão").
- * Lançado de qualquer ponto do handler e devolvido ao cliente como { success: false }.
- */
-export class ActionError extends Error {
-  constructor(
-    message: string,
-    readonly fieldErrors?: Record<string, string[]>
-  ) {
-    super(message);
-    this.name = "ActionError";
-  }
-}
-
-/** Atalho para interromper o handler com uma mensagem para a pessoa. */
-export function fail(message: string, fieldErrors?: Record<string, string[]>): never {
-  throw new ActionError(message, fieldErrors);
-}
+import { ActionError } from "./errors";
 
 /** Único ponto que lê a sessão nas actions (substituído por um mock nos testes). */
 export async function getSessionUser(): Promise<{ id: string; demo: boolean } | null> {

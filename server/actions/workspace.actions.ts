@@ -1,29 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import dbConnect from "@/lib/db";
-import { generateWorkspaceSlug } from "@/lib/utils";
-import { Workspace } from "../db/models";
-import { createAction, fail } from "../lib/action";
+import { createAction } from "../lib/action";
 import { createWorkspaceSchema, deleteWorkspaceSchema, updateWorkspaceSchema } from "../schemas";
-import { deleteWorkspace, updateWorkspace } from "../services/workspace.service";
+import { createWorkspace, deleteWorkspace, updateWorkspace } from "../services/workspace.service";
+
+// nome e lista de workspaces aparecem em todo o app (barra lateral, /workspaces, cabeçalhos)
+const revalidateAll = () => revalidatePath("/", "layout");
 
 export const createWorkspaceAction = createAction({
   name: "workspace.create",
   schema: createWorkspaceSchema,
-  handler: async ({ name }, { userId }) => {
-    await dbConnect();
-
-    const workspace = await Workspace.create({
-      name,
-      slug: generateWorkspaceSlug(name),
-      ownerId: userId,
-      // quem cria o workspace entra como o primeiro membro, com papel de dono
-      members: [{ userId, role: "OWNER", joinedAt: new Date() }],
-    });
-
-    revalidatePath("/", "layout");
-    return { id: workspace._id.toString(), slug: workspace.slug };
+  handler: async (input, { userId }) => {
+    const result = await createWorkspace(userId, input);
+    revalidateAll();
+    return result;
   },
 });
 
@@ -32,10 +23,8 @@ export const updateWorkspaceAction = createAction({
   schema: updateWorkspaceSchema,
   handler: async (input, { userId }) => {
     const result = await updateWorkspace(userId, input);
-    if (!result.success) fail(result.error);
-
-    revalidatePath("/", "layout");
-    return result.data;
+    revalidateAll();
+    return result;
   },
 });
 
@@ -44,9 +33,7 @@ export const deleteWorkspaceAction = createAction({
   schema: deleteWorkspaceSchema,
   handler: async ({ workspaceId }, { userId }) => {
     const result = await deleteWorkspace(userId, workspaceId);
-    if (!result.success) fail(result.error);
-
-    revalidatePath("/", "layout");
-    return result.data;
+    revalidateAll();
+    return result;
   },
 });

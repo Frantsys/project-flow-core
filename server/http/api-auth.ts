@@ -1,17 +1,12 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { Types } from "mongoose";
 import dbConnect from "@/lib/db";
 import { ApiToken } from "../db/models";
-import { hashToken } from "./auth-tokens";
-import { rateLimit } from "./rate-limit";
+import { hashToken } from "../lib/auth-tokens";
+import { rateLimit } from "../lib/rate-limit";
 
-/** Token novo: "pf_" + 32 bytes aleatórios. O valor em claro só existe na resposta da criação. */
-export function newApiToken() {
-  const token = `pf_${randomBytes(32).toString("base64url")}`;
-  return { token, tokenHash: hashToken(token), prefix: token.slice(0, 10) };
-}
+/* Camada HTTP da API pública (route handlers de app/api/v1): autenticação e respostas de erro. */
 
 export const apiError = (status: number, message: string) =>
   NextResponse.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });

@@ -1,5 +1,5 @@
 import "server-only";
-import mongoose, { Types } from "mongoose";
+import { Types } from "mongoose";
 import dbConnect from "@/lib/db";
 import { can } from "@/lib/permissions";
 import {
@@ -11,18 +11,17 @@ import {
   TrashItem,
   Workspace,
   type WorkspaceRole,
+  Project,
+  Sprint,
 } from "../db/models";
 import type { TrashItemDTO } from "../db/types";
-
-/** Roda numa transação: o item só some do lugar se a cópia entrou na lixeira, e vice-versa. */
-async function inTransaction(fn: (session: mongoose.ClientSession) => Promise<void>) {
-  const session = await mongoose.startSession();
-  try {
-    await session.withTransaction(() => fn(session));
-  } finally {
-    await session.endSession();
-  }
-}
+import type { z } from "zod";
+import { fail } from "../lib/errors";
+import { requirePermission } from "./permission.service";
+import { rankAtEnd } from "../lib/rank";
+import { recordHistory } from "./history.service";
+import type { trashItemIdSchema } from "../schemas";
+import { inTransaction } from "../lib/transaction";
 
 /** Tira a tarefa (com os comentários) do projeto e guarda na lixeira. Devolve o id do item. */
 export async function trashTask(
@@ -122,4 +121,74 @@ export async function getTrash(workspaceId: string, userId: string): Promise<Tra
       canRestore: canRestore(role, item.kind, by, userId),
     };
   });
+}
+
+type Raw = Record<string, unknown> & { _id: Types.ObjectId };
+
+/**
+ * Devolve o item da lixeira ao lugar. O que mudou enquanto ele estava lá é ajustado em vez de
+ * impedir a volta: sprint excluída ou responsável que saiu ficam vazios, coluna removida vira a
+ * primeira do quadro, documento-pai excluído faz o documento voltar para a raiz.
+ */
+export async function restoreTrashItem(userId: string, input: z.output<typeof trashItemIdSchema>) {
+  const { trashId } = input;
+  await dbConnect();
+  const item = await TrashItem.findById(trashId).lean();
+  if (!item) fail("Este item não está mais na lixeira.");
+
+  const role = await requirePermission(item.workspaceId.toString(), userId, "task.edit");
+  if (!canRestore(role, item.kind, item.deletedBy.toString(), userId)) {
+    fail("Só quem excluiu a tarefa, um admin ou o dono pode restaurá-la.");
+  }
+
+  const items = item.items as Raw[];
+  const comments = item.comments as Raw[];
+  const root = items[0];
+  if (!root) fail("Este item da lixeira está vazio.");
+
+  if (item.kind === "TASK") {
+    const project = await Project.findById(item.projectId)
+      .select("statuses")
+      .lean<{ _id: Types.ObjectId; statuses: { _id: Types.ObjectId; category: string }[] }>();
+    if (!project) fail("O projeto desta tarefa foi excluído.");
+    const statusOk = project.statuses.some((s) => s._id.equals(root.statusId as Types.ObjectId));
+    if (!statusOk) root.statusId = project.statuses[0]!._id;
+    if (root.sprintId && !(await Sprint.exists({ _id: root.sprintId, projectId: project._id }))) {
+      root.sprintId = null;
+    }
+    if (
+      root.assigneeId &&
+      !(await Workspace.exists({ _id: item.workspaceId, "members.userId": root.assigneeId }))
+    ) {
+      root.assigneeId = null;
+    }
+    root.rank = await rankAtEnd(project._id, root.statusId as Types.ObjectId);
+  } else {
+    const parentGone = root.parentDocId && !(await DocumentModel.exists({ _id: root.parentDocId }));
+    if (parentGone) root.parentDocId = null;
+    if (root.projectId && !(await Project.exists({ _id: root.projectId }))) {
+      for (const doc of items) doc.projectId = null;
+    }
+  }
+
+  await inTransaction(async (session) => {
+    // pela collection, sem o Mongoose: os documentos voltam como eram, com _id e datas originais
+    const target = item.kind === "TASK" ? Task : DocumentModel;
+    await target.collection.insertMany(items, { session });
+    if (comments.length > 0) await Comment.collection.insertMany(comments, { session });
+    await TrashItem.deleteOne({ _id: item._id }, { session });
+  });
+
+  await recordHistory({
+    workspaceId: item.workspaceId,
+    projectId: item.projectId,
+    userId,
+    actorRole: role,
+    action: "MODIFY",
+    targetType: item.kind,
+    targetId: root._id,
+    details: { targetTitle: item.title, field: "restored" },
+  });
+
+  return { kind: item.kind, id: root._id.toString() };
 }

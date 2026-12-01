@@ -2,14 +2,12 @@ import "server-only";
 import { headers } from "next/headers";
 import dbConnect from "@/lib/db";
 import { RateLimit } from "../db/models";
-import { fail } from "./action";
+import { fail, isDuplicateKey } from "./errors";
 
 export interface RateLimitResult {
   allowed: boolean;
   retryAfterSeconds: number;
 }
-
-const isDuplicateKey = (error: unknown) => (error as { code?: number } | null)?.code === 11000;
 
 /**
  * Conta uma tentativa na janela atual de `key` e diz se ainda está dentro do limite.

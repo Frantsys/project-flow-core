@@ -5,7 +5,6 @@ import { Project, Task, Workspace } from "../db/models";
 import type { MyTaskDTO } from "@/lib/my-work";
 
 export type { MyTaskDTO } from "@/lib/my-work";
-export { groupByDue } from "@/lib/my-work";
 
 /** Tarefas abertas (fora de status "Concluído") atribuídas à pessoa, em todos os workspaces. */
 export async function getMyOpenTasks(userId: string): Promise<MyTaskDTO[]> {

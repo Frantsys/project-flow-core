@@ -2,7 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { fail } from "./action";
+import { fail } from "./errors";
 
 /**
  * Recursos de IA da tarefa (resumo e sugestão de subtarefas).
