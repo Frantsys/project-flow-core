@@ -54,7 +54,9 @@ export function LoginForm() {
   async function attempt(data: { email: string; password: string; code?: string }) {
     setFormError(null);
     setPending(true);
-    const result = await signIn("credentials", { ...data, redirect: false });
+    // callbackUrl explícito: sem ele o NextAuth usa a URL atual, e um ?error= de uma tentativa
+    // anterior volta na resposta e faz um login certo parecer errado
+    const result = await signIn("credentials", { ...data, callbackUrl, redirect: false });
 
     if (result && !result.error) {
       router.push(callbackUrl);

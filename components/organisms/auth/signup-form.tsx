@@ -73,6 +73,7 @@ export function SignupForm() {
     const login = await signIn("credentials", {
       email: parsed.data.email,
       password: parsed.data.password,
+      callbackUrl,
       redirect: false,
     });
 
