@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileQuestion } from "lucide-react";
+import { FallenNote } from "@/components/atoms/fallen-note";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -13,10 +13,11 @@ import {
 export default function NotFound() {
   return (
     <main className="flex min-h-svh items-center justify-center p-6">
-      <Empty className="max-w-md border bg-background">
+      <Empty className="max-w-md border bg-card">
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <FileQuestion aria-hidden="true" />
+          {/* a nota que caiu da parede */}
+          <EmptyMedia className="mb-4">
+            <FallenNote>404</FallenNote>
           </EmptyMedia>
           <EmptyTitle>Página não encontrada</EmptyTitle>
           <EmptyDescription>

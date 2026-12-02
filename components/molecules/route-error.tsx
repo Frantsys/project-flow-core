@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FallenNote } from "@/components/atoms/fallen-note";
 import {
   Empty,
   EmptyContent,
@@ -34,10 +35,12 @@ export function RouteError({
 
   return (
     <div className="flex flex-1 items-center justify-center p-6 md:p-8">
-      <Empty className="max-w-md border bg-background">
+      <Empty className="max-w-md border bg-card">
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <TriangleAlert aria-hidden="true" />
+          <EmptyMedia className="mb-4">
+            <FallenNote tone="bug">
+              <TriangleAlert className="size-8" aria-hidden="true" />
+            </FallenNote>
           </EmptyMedia>
           <EmptyTitle>Não foi possível carregar {what}</EmptyTitle>
           <EmptyDescription>

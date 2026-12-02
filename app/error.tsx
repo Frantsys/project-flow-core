@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FallenNote } from "@/components/atoms/fallen-note";
 import {
   Empty,
   EmptyContent,
@@ -25,10 +26,12 @@ export default function ErrorPage({
 
   return (
     <main className="flex flex-1 items-center justify-center p-6">
-      <Empty className="max-w-md border bg-background">
+      <Empty className="max-w-md border bg-card">
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <TriangleAlert aria-hidden="true" />
+          <EmptyMedia className="mb-4">
+            <FallenNote tone="bug">
+              <TriangleAlert className="size-8" aria-hidden="true" />
+            </FallenNote>
           </EmptyMedia>
           <EmptyTitle>Algo deu errado</EmptyTitle>
           <EmptyDescription>

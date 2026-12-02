@@ -2,6 +2,11 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Bell, ChartColumn, FileText, Keyboard, ShieldCheck, SquareKanban } from "lucide-react";
 import { Logo } from "@/components/atoms/logo";
+import { Stamp } from "@/components/atoms/stamp";
+import { VoteDots } from "@/components/atoms/vote-dots";
+import { noteBg } from "@/lib/labels";
+import { cn } from "@/lib/utils";
+import type { TaskPriority, TaskType } from "@/server/db/types";
 import { DemoButton } from "@/components/molecules/demo-banner";
 import { Button } from "@/components/ui/button";
 
@@ -50,21 +55,29 @@ const STEPS = [
   { title: "Organize o trabalho", text: "Projetos com quadro, sprints e documentos, tudo no mesmo lugar." },
 ];
 
-// prévia estática do quadro: mostra o produto sem depender de imagem
-const PREVIEW = [
+// prévia do quadro como a parede de verdade (dados de exemplo): notas por tipo, pontos de votação,
+// carimbo nas concluídas; a nota PF-6 faz o gesto do quadro uma vez, ao carregar
+type PreviewNote = { code: string; title: string; type: TaskType; priority: TaskPriority; moving?: boolean };
+const PREVIEW: { name: string; notes: PreviewNote[] }[] = [
   {
     name: "A Fazer",
-    cards: [
-      { code: "PF-12", title: "Notificações de menção", tag: "Média" },
-      { code: "PF-14", title: "Exportar tarefas em CSV", tag: "Baixa" },
+    notes: [
+      { code: "PF-12", title: "Notificações de menção", type: "STORY", priority: "MEDIUM" },
+      { code: "PF-14", title: "Exportar tarefas em CSV", type: "TASK", priority: "LOW" },
     ],
   },
-  { name: "Em Andamento", cards: [{ code: "PF-6", title: "Estado vazio do quadro", tag: "Alta" }] },
+  {
+    name: "Em Andamento",
+    notes: [
+      { code: "PF-6", title: "Estado vazio do quadro", type: "TASK", priority: "HIGH", moving: true },
+      { code: "PF-9", title: "Contraste do modo escuro", type: "BUG", priority: "MEDIUM" },
+    ],
+  },
   {
     name: "Concluído",
-    cards: [
-      { code: "PF-1", title: "Filtro de tarefas por sprint", tag: "Alta" },
-      { code: "PF-3", title: "Login com GitHub", tag: "Média" },
+    notes: [
+      { code: "PF-1", title: "Filtro de tarefas por sprint", type: "STORY", priority: "HIGH" },
+      { code: "PF-3", title: "Login com GitHub", type: "TASK", priority: "MEDIUM" },
     ],
   },
 ];
@@ -90,7 +103,7 @@ export default function Home() {
         <section className="mx-auto grid max-w-[1120px] items-center gap-12 px-6 py-16 md:py-24 lg:grid-cols-[1.05fr_1fr]">
           {/* entrada em cascata: o texto chega primeiro, o quadro de exemplo logo depois */}
           <div className="flex flex-col gap-6 [&>*]:motion-safe:animate-in [&>*]:motion-safe:duration-700 [&>*]:motion-safe:fill-mode-backwards [&>*]:motion-safe:fade-in [&>*]:motion-safe:slide-in-from-bottom-2 [&>*:nth-child(2)]:delay-75 [&>*:nth-child(3)]:delay-150 [&>*:nth-child(4)]:delay-200">
-            <h1 className="text-4xl leading-[1.1] font-semibold tracking-tight text-balance md:text-5xl">
+            <h1 className="text-4xl leading-[1.05] font-extrabold tracking-tight text-balance md:text-[56px]">
               Projetos, sprints e documentos do time no mesmo fluxo.
             </h1>
             <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
@@ -111,31 +124,38 @@ export default function Home() {
 
           <div
             aria-hidden="true"
-            className="rail rounded-2xl border bg-sidebar p-4 text-foreground shadow-sm motion-safe:animate-in motion-safe:delay-200 motion-safe:duration-700 motion-safe:fill-mode-backwards motion-safe:zoom-in-95 motion-safe:fade-in"
+            className="rounded-[4px] border bg-background bg-[radial-gradient(var(--wall-dot)_1px,transparent_1.25px)] bg-size-[16px_16px] p-5 motion-safe:animate-in motion-safe:delay-150 motion-safe:duration-500 motion-safe:fill-mode-backwards motion-safe:fade-in"
           >
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
+            <p className="mb-4 flex items-center gap-2 font-heading text-[15px] font-bold">
               Project Flow
-              <span className="rounded border px-1.5 text-[11px] font-medium text-muted-foreground">PF</span>
-            </div>
+              <span className="rounded-[3px] border px-1.5 font-sans text-[11px] font-medium text-muted-foreground">
+                PF
+              </span>
+            </p>
             {/* no celular cabem duas colunas legíveis; a terceira fica para telas maiores */}
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 [&>*:nth-child(3)]:max-sm:hidden">
-              {PREVIEW.map((col, ci) => (
-                <div key={col.name} className="flex flex-col gap-2 rounded-xl bg-muted p-2 text-note-ink">
-                  <span className="px-1 text-xs font-semibold">
-                    {col.name} <span className="opacity-60">{col.cards.length}</span>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 [&>*:nth-child(3)]:max-sm:hidden">
+              {PREVIEW.map((col) => (
+                <div key={col.name} className="flex flex-col gap-2.5">
+                  <span className="border-b-2 border-foreground pb-1 font-heading text-[13px] font-bold">
+                    {col.name}{" "}
+                    <span className="font-sans font-medium text-muted-foreground">{col.notes.length}</span>
                   </span>
-                  {col.cards.map((c, i) => (
+                  {col.notes.map((n) => (
                     <div
-                      key={c.code}
-                      // os cards entram um depois do outro, coluna a coluna
-                      style={{ animationDelay: `${450 + ci * 120 + i * 80}ms` }}
-                      className="flex flex-col gap-1.5 rounded-lg border bg-card p-2 shadow-xs motion-safe:animate-in motion-safe:duration-500 motion-safe:fill-mode-backwards motion-safe:fade-in motion-safe:slide-in-from-bottom-1"
+                      key={n.code}
+                      className={cn(
+                        "flex flex-col gap-1.5 rounded-[3px] p-2.5 text-note-ink",
+                        noteBg[n.type],
+                        n.moving &&
+                          "relative z-10 motion-safe:animate-[note-peel_1.2s_var(--ease-out)_0.8s_both]"
+                      )}
                     >
-                      <span className="font-mono text-[11px] opacity-70">{c.code}</span>
-                      <span className="text-xs leading-snug font-medium">{c.title}</span>
-                      <span className="self-start rounded-sm bg-info-bg px-1 text-[11px] text-info-fg">
-                        {c.tag}
+                      <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide uppercase opacity-80">
+                        <span className="font-mono">{n.code}</span>
+                        <VoteDots priority={n.priority} className="ml-auto [&>span]:size-1.5" />
                       </span>
+                      <span className="font-heading text-[13px] leading-snug font-bold">{n.title}</span>
+                      {col.name === "Concluído" && <Stamp className="self-start">Feito</Stamp>}
                     </div>
                   ))}
                 </div>
@@ -154,9 +174,17 @@ export default function Home() {
             </p>
             {/* lista com fios entre os itens, não uma grade de cards iguais */}
             <ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map((f) => (
-                <li key={f.title} className="flex gap-3 border-t border-border-strong py-6">
-                  <f.icon className="mt-0.5 size-5 shrink-0 text-info-fg" aria-hidden="true" />
+              {FEATURES.map((f, i) => (
+                <li key={f.title} className="flex gap-3.5 border-t border-border-strong py-6">
+                  {/* o ícone numa mininota, alternando as cores das notas do quadro */}
+                  <span
+                    className={cn(
+                      "flex size-9 shrink-0 items-center justify-center rounded-[3px] text-note-ink",
+                      [noteBg.TASK, noteBg.STORY, noteBg.BUG][i % 3]
+                    )}
+                  >
+                    <f.icon className="size-[18px]" aria-hidden="true" />
+                  </span>
                   <div className="flex flex-col gap-1.5">
                     <h3 className="font-semibold">{f.title}</h3>
                     <p className="text-sm leading-relaxed text-muted-foreground">{f.text}</p>
