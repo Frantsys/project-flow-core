@@ -7,8 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check, Ellipsis, FilePlus, Trash2 } from "lucide-react";
-import { deleteDocumentAction, updateDocumentAction } from "@/server/actions/document.actions";
-import { undoToast } from "@/lib/undo-toast";
+import { updateDocumentAction } from "@/server/actions/document.actions";
 import { timeAgo } from "@/lib/history-format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +39,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { NewDocumentButton } from "@/components/molecules/new-document-button";
 import { DocumentAttachments } from "@/components/organisms/docs/document-attachments";
+import { DeleteDocumentDialog } from "@/components/organisms/docs/delete-document-dialog";
 import { MarkdownEditor, type MarkdownEditorHandle } from "@/components/organisms/docs/markdown-editor";
 import { textStats } from "@/lib/markdown-edit";
 import { cn } from "@/lib/utils";
@@ -313,44 +313,15 @@ export function DocumentEditor({ doc, workspace, ancestors, childCount }: Docume
         </AlertDialogContent>
       </AlertDialog>
 
-      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Excluir “{saved.title}”?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {childCount > 0
-                ? `Ele e os ${childCount} subdocumentos abaixo dele vão para a lixeira, onde podem ser restaurados por 30 dias.`
-                : "Ele vai para a lixeira, onde pode ser restaurado por 30 dias."}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() =>
-                startTransition(async () => {
-                  const result = await deleteDocumentAction({ documentId: doc.id });
-                  if (!result.success) {
-                    toast.error(result.error);
-                    return;
-                  }
-                  undoToast("Documento enviado para a lixeira.", result.data.trashId, (id) => {
-                    router.push(`/w/${workspace.slug}/docs/${id}`);
-                    router.refresh();
-                  });
-                  const parent = ancestors.at(-1);
-                  router.replace(
-                    parent ? `/w/${workspace.slug}/docs/${parent.id}` : `/w/${workspace.slug}/docs`
-                  );
-                  router.refresh();
-                })
-              }
-            >
-              Excluir documento
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DeleteDocumentDialog
+        documentId={doc.id}
+        title={saved.title}
+        workspaceSlug={workspace.slug}
+        parentId={ancestors.at(-1)?.id ?? null}
+        childCount={childCount}
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+      />
     </div>
   );
 }

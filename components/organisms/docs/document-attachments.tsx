@@ -3,16 +3,7 @@
 import { useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  File,
-  FileArchive,
-  FileImage,
-  FileText,
-  Paperclip,
-  TextCursorInput,
-  Trash2,
-  Upload,
-} from "lucide-react";
+import { Paperclip, TextCursorInput, Trash2, Upload } from "lucide-react";
 import { deleteAttachmentAction } from "@/server/actions/document.actions";
 import { MAX_ATTACHMENTS_PER_DOCUMENT } from "@/server/schemas/document";
 import { attachmentUrl, useAttachmentUpload } from "@/hooks/use-attachment-upload";
@@ -22,6 +13,7 @@ import { fileSize } from "@/lib/labels";
 import { timeAgo } from "@/lib/history-format";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { FileTypeIcon } from "@/components/atoms/file-type-icon";
 import { Spinner } from "@/components/ui/spinner";
 import {
   AlertDialog,
@@ -33,13 +25,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-
-function iconFor(type: string) {
-  if (type.startsWith("image/")) return FileImage;
-  if (type === "application/pdf" || type.startsWith("text/")) return FileText;
-  if (/zip|compressed|tar|rar|7z/.test(type)) return FileArchive;
-  return File;
-}
 
 /**
  * Arquivos anexados ao documento (PDF, imagens, planilhas…). Enviar pelo botão ou arrastando para
@@ -129,10 +114,9 @@ export function DocumentAttachments({
       ) : (
         <ul className="flex flex-col divide-y" aria-live="polite">
           {attachments.map((a) => {
-            const Icon = iconFor(a.contentType);
             return (
               <li key={a.id} className="group flex items-center gap-3 py-2">
-                <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <FileTypeIcon type={a.contentType} className="size-5 shrink-0 text-muted-foreground" />
                 <div className="min-w-0 flex-1">
                   <a
                     href={attachmentUrl(documentId, a.id)}

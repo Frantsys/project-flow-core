@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { createAction } from "../lib/action";
-import { createDocument, updateDocument, deleteDocument } from "../services/document.service";
+import {
+  createDocument,
+  createFileDocument,
+  updateDocument,
+  deleteDocument,
+} from "../services/document.service";
 import { deleteAttachment, uploadAttachment } from "../services/attachment.service";
 import {
   attachmentRefSchema,
@@ -10,6 +15,7 @@ import {
   documentIdSchema,
   updateDocumentSchema,
   uploadAttachmentSchema,
+  uploadFileDocumentSchema,
 } from "../schemas";
 
 function revalidateDocs() {
@@ -21,6 +27,17 @@ export const createDocumentAction = createAction({
   schema: createDocumentSchema,
   handler: async (input, { userId }) => {
     const result = await createDocument(userId, input);
+    revalidateDocs();
+    return result;
+  },
+});
+
+/** Envia um arquivo (até 4 MB) como documento próprio. O cliente manda { workspaceId, projectId?, parentId?, file }. */
+export const uploadFileDocumentAction = createAction({
+  name: "document.uploadFile",
+  schema: uploadFileDocumentSchema,
+  handler: async (input, { userId }) => {
+    const result = await createFileDocument(userId, input);
     revalidateDocs();
     return result;
   },

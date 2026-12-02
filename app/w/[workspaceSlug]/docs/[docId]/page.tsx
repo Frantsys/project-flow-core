@@ -5,6 +5,7 @@ import { getDocuments, getWorkspace, requireUser } from "@/lib/session";
 import { getDocument } from "@/server/services/document.service";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DocumentEditor } from "@/components/organisms/docs/document-editor";
+import { FileDocumentView } from "@/components/organisms/docs/file-document-view";
 
 export default function DocumentPage({ params }: PageProps<"/w/[workspaceSlug]/docs/[docId]">) {
   return (
@@ -49,6 +50,19 @@ async function DocumentView({ params }: { params: Promise<{ workspaceSlug: strin
         stack.push(d.id);
       }
     }
+  }
+
+  if (doc.file) {
+    return (
+      <FileDocumentView
+        key={doc.id}
+        doc={doc}
+        file={doc.file}
+        workspace={{ id: workspace.id, slug: workspace.slug }}
+        ancestors={ancestors}
+        childCount={childCount}
+      />
+    );
   }
 
   return (

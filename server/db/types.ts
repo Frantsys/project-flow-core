@@ -171,12 +171,16 @@ export interface DocumentSummaryDTO {
   title: string;
   parentId: string | null;
   projectId: string | null;
+  /** Tipo do arquivo quando o documento é um arquivo enviado; null para texto. */
+  fileType: string | null;
   updatedAt: string;
 }
 
 export interface DocumentDTO extends DocumentSummaryDTO {
   content: string;
   author: PersonDTO | null;
+  /** O arquivo do documento (só em documentos que são arquivo). Fica fora de `attachments`. */
+  file: AttachmentDTO | null;
   attachments: AttachmentDTO[];
 }
 

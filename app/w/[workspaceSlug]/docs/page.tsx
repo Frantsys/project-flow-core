@@ -12,6 +12,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { NewDocumentButton } from "@/components/molecules/new-document-button";
+import { UploadDocumentButton } from "@/components/molecules/upload-document-button";
 
 export const metadata: Metadata = { title: "Documentos" };
 
@@ -43,14 +44,17 @@ async function DocsIndex({ params }: { params: Promise<{ workspaceSlug: string }
         <EmptyTitle>{empty ? "Nenhum documento ainda" : "Escolha um documento"}</EmptyTitle>
         <EmptyDescription>
           {empty
-            ? "Guarde aqui decisões, processos e guias do time. Documentos podem ter subdocumentos."
-            : "Abra um documento na lista ao lado ou crie um novo."}
+            ? "Guarde aqui decisões, processos e guias do time, ou envie arquivos (PDF, imagens, planilhas)."
+            : "Abra um documento na lista ao lado, crie um novo ou envie um arquivo."}
         </EmptyDescription>
       </EmptyHeader>
-      <EmptyContent>
+      <EmptyContent className="flex-row flex-wrap justify-center">
         <NewDocumentButton workspaceId={workspace.id} workspaceSlug={workspace.slug}>
           Novo documento
         </NewDocumentButton>
+        <UploadDocumentButton workspaceId={workspace.id} workspaceSlug={workspace.slug} variant="outline">
+          Enviar arquivo
+        </UploadDocumentButton>
       </EmptyContent>
     </Empty>
   );

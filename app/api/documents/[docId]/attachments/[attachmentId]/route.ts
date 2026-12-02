@@ -18,7 +18,7 @@ const notFound = () =>
 
 /** Download de um anexo de documento, só para membros do workspace. */
 export async function GET(
-  _request: Request,
+  request: Request,
   ctx: RouteContext<"/api/documents/[docId]/attachments/[attachmentId]">
 ) {
   const user = await getSessionUser();
@@ -28,11 +28,12 @@ export async function GET(
   const file = await openAttachment(user.id, docId, attachmentId);
   if (!file) return notFound();
 
-  const inline = INLINE.has(file.contentType);
+  // ?download=1: o botão Baixar salva até PDF e imagem, que normalmente abrem no navegador
+  const inline = INLINE.has(file.contentType) && !new URL(request.url).searchParams.has("download");
   const ascii = file.name.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_");
   return new Response(Readable.toWeb(file.stream) as ReadableStream, {
     headers: {
-      "Content-Type": inline ? file.contentType : "application/octet-stream",
+      "Content-Type": INLINE.has(file.contentType) ? file.contentType : "application/octet-stream",
       "Content-Length": String(file.size),
       "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(file.name)}`,
       // a CSP global do next.config vale aqui também; o que protege é o tipo forçado acima + nosniff

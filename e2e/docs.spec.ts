@@ -58,3 +58,64 @@ test("documento com formatação e anexo inserido no texto", async ({ page }) =>
     await expect(page.getByRole("tabpanel").getByRole("link", { name: "orcamento.txt" })).toBeVisible();
   });
 });
+
+/** Arquivos como documentos próprios: enviados pela árvore, num projeto, com pré-visualização. */
+test("arquivo enviado vira documento do projeto, com pré-visualização e download", async ({ page }) => {
+  await signUp(page, "Pessoa Arquivos");
+  await createWorkspace(page, "Arquivos E2E");
+  await page.getByRole("button", { name: "Novo projeto" }).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Nome").fill("Obra");
+  await dialog.getByLabel("Chave").fill("OB");
+  await dialog.getByRole("button", { name: "Criar projeto" }).click();
+  await expect(page).toHaveURL(/\/projects\/OB$/);
+
+  await page.getByRole("link", { name: "Documentos" }).first().click();
+  const tree = page.getByRole("navigation", { name: "Documentos" });
+
+  await test.step("projeto sem documentos já aceita arquivo", async () => {
+    const chooser = page.waitForEvent("filechooser");
+    await tree.getByRole("button", { name: "Enviar arquivo em OB · Obra" }).click();
+    await (
+      await chooser
+    ).setFiles({
+      name: "planta.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4\n%%EOF"),
+    });
+    await expect(page).toHaveURL(/\/docs\/[0-9a-f]{24}$/);
+    await expect(page.getByRole("heading", { name: "planta.pdf" })).toBeVisible();
+    await expect(tree.getByRole("link", { name: "planta.pdf" })).toBeVisible();
+  });
+
+  await test.step("PDF aparece num quadro da própria página", async () => {
+    const frame = page.locator('iframe[title="Pré-visualização de planta.pdf"]');
+    await expect(frame).toBeVisible();
+    const res = await page.request.get((await frame.getAttribute("src"))!);
+    expect(res.headers()["x-frame-options"]).toBe("SAMEORIGIN");
+    expect(res.headers()["content-security-policy"]).toContain("frame-ancestors 'self'");
+    await expectAccessible(page, "documento PDF");
+  });
+
+  await test.step("Baixar salva o arquivo em vez de abrir", async () => {
+    const href = await page.getByRole("link", { name: "Baixar" }).first().getAttribute("href");
+    const res = await page.request.get(href!);
+    expect(res.headers()["content-disposition"]).toMatch(/^attachment/);
+    expect(await res.text()).toBe("%PDF-1.4\n%%EOF");
+  });
+
+  await test.step("tipo sem pré-visualização oferece o download", async () => {
+    const chooser = page.waitForEvent("filechooser");
+    await tree.getByRole("button", { name: "Enviar arquivo", exact: true }).click();
+    await (
+      await chooser
+    ).setFiles({
+      name: "orcamento.xlsx",
+      mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      buffer: Buffer.from("PK planilha"),
+    });
+    await expect(page.getByRole("heading", { name: "orcamento.xlsx" })).toBeVisible();
+    await expect(page.getByText("Este tipo de arquivo não tem pré-visualização")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Baixar orcamento.xlsx" })).toBeVisible();
+  });
+});

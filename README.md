@@ -64,6 +64,8 @@ Onde cada critério das diretrizes está no código:
 - **Lixeira:** tarefas e documentos excluídos ficam 30 dias, com "Desfazer" no aviso.
 - **Busca global e paleta de comandos** (`Ctrl K` ou `/`) e **atalhos de teclado** (`C`, `G` + letra, `?`).
 - **Documentos em Markdown** em árvore, gerais ou por projeto, com aviso quando outra pessoa salvou antes.
+- **Arquivos na árvore de documentos** (PDF, imagens, planilhas, até 4 MB): viram documentos próprios do
+  workspace ou do projeto, com pré-visualização de PDF e imagem e download para o resto.
 
 **Time e conta**
 

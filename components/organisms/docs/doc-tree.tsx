@@ -3,11 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, FileText, Plus } from "lucide-react";
+import { ChevronRight, Plus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { NewDocumentButton } from "@/components/molecules/new-document-button";
+import { UploadDocumentButton } from "@/components/molecules/upload-document-button";
+import { FileTypeIcon } from "@/components/atoms/file-type-icon";
 import type { DocumentSummaryDTO } from "@/server/db/types";
 
 interface DocTreeProps {
@@ -16,7 +18,10 @@ interface DocTreeProps {
   documents: DocumentSummaryDTO[];
 }
 
-/** Árvore de documentos: os gerais do workspace e um grupo por projeto, aninhados por documento pai. */
+/**
+ * Árvore de documentos: os gerais do workspace e um grupo por projeto, aninhados por documento pai.
+ * Cada grupo cria um documento de texto (+) ou recebe arquivos (enviar), que viram documentos próprios.
+ */
 export function DocTree({ workspace, projects, documents }: DocTreeProps) {
   const pathname = usePathname();
   const [filter, setFilter] = useState("");
@@ -41,15 +46,27 @@ export function DocTree({ workspace, projects, documents }: DocTreeProps) {
     <nav aria-label="Documentos" className="flex flex-col gap-1 p-3">
       <div className="flex items-center justify-between px-1 pb-2">
         <h2 className="text-sm font-semibold">Documentos</h2>
-        <NewDocumentButton
-          workspaceId={workspace.id}
-          workspaceSlug={workspace.slug}
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Novo documento"
-        >
-          <Plus aria-hidden="true" />
-        </NewDocumentButton>
+        <span className="flex items-center">
+          <UploadDocumentButton
+            workspaceId={workspace.id}
+            workspaceSlug={workspace.slug}
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Enviar arquivo"
+            title="Enviar arquivo (PDF, imagem, planilha…)"
+          >
+            <Upload aria-hidden="true" />
+          </UploadDocumentButton>
+          <NewDocumentButton
+            workspaceId={workspace.id}
+            workspaceSlug={workspace.slug}
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Novo documento"
+          >
+            <Plus aria-hidden="true" />
+          </NewDocumentButton>
+        </span>
       </div>
       <label htmlFor="doc-filter" className="sr-only">
         Filtrar documentos
@@ -74,22 +91,34 @@ export function DocTree({ workspace, projects, documents }: DocTreeProps) {
       ) : (
         groups.map((group) => {
           const roots = (byParent.get(null) ?? []).filter((d) => d.projectId === group.projectId);
-          if (group.projectId && roots.length === 0) return null;
           return (
             <div key={group.key} className="flex flex-col gap-0.5">
               <div className="flex items-center justify-between px-2 pt-3 pb-1">
                 <span className="truncate text-xs font-medium text-muted-foreground">{group.label}</span>
                 {group.projectId && (
-                  <NewDocumentButton
-                    workspaceId={workspace.id}
-                    workspaceSlug={workspace.slug}
-                    projectId={group.projectId}
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={`Novo documento em ${group.label}`}
-                  >
-                    <Plus aria-hidden="true" />
-                  </NewDocumentButton>
+                  <span className="flex items-center">
+                    <UploadDocumentButton
+                      workspaceId={workspace.id}
+                      workspaceSlug={workspace.slug}
+                      projectId={group.projectId}
+                      variant="ghost"
+                      size="icon-xs"
+                      aria-label={`Enviar arquivo em ${group.label}`}
+                      title="Enviar arquivo"
+                    >
+                      <Upload aria-hidden="true" />
+                    </UploadDocumentButton>
+                    <NewDocumentButton
+                      workspaceId={workspace.id}
+                      workspaceSlug={workspace.slug}
+                      projectId={group.projectId}
+                      variant="ghost"
+                      size="icon-xs"
+                      aria-label={`Novo documento em ${group.label}`}
+                    >
+                      <Plus aria-hidden="true" />
+                    </NewDocumentButton>
+                  </span>
                 )}
               </div>
               {roots.length === 0 ? (
@@ -185,7 +214,7 @@ function DocLink({
       )}
       style={depth ? { marginLeft: depth * 14 } : undefined}
     >
-      <FileText aria-hidden="true" className="size-4 shrink-0 text-icon-muted" />
+      <FileTypeIcon type={doc.fileType} className="size-4 shrink-0 text-icon-muted" />
       <span className="truncate">{doc.title}</span>
     </Link>
   );

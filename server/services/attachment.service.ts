@@ -26,9 +26,10 @@ interface FileLean {
 /** Documento existente e permissão de editar (qualquer membro do workspace). */
 async function loadDocument(documentId: string, userId: string) {
   await dbConnect();
-  const doc = await DocumentModel.findById(documentId).select("workspaceId").lean<{
+  const doc = await DocumentModel.findById(documentId).select("workspaceId fileId").lean<{
     _id: Types.ObjectId;
     workspaceId: Types.ObjectId;
+    fileId?: Types.ObjectId | null;
   }>();
   if (!doc) fail("Documento não encontrado.");
   await requirePermission(doc.workspaceId.toString(), userId, "document.edit");
@@ -65,17 +66,30 @@ export async function uploadAttachment(
   { documentId, file }: z.output<typeof uploadAttachmentSchema>
 ) {
   const doc = await loadDocument(documentId, userId);
-  // envio pesa no banco: limite por pessoa, para um script não encher o Atlas
-  await enforceRateLimit(`upload:${userId}`, 60, 3_600_000);
+  await enforceUploadLimit(userId);
 
   const bucket = await attachmentsBucket();
   const count = await bucket.find({ "metadata.documentId": doc._id }).count();
   if (count >= MAX_ATTACHMENTS_PER_DOCUMENT) {
     fail(`Este documento já tem ${MAX_ATTACHMENTS_PER_DOCUMENT} anexos. Remova um antes.`);
   }
+  return storeFile(doc, userId, file);
+}
 
-  // o nome vem do navegador: sem caminho nem caracteres de controle
-  const name = file.name.replace(/[\\/\u0000-\u001f]/g, "_").trim();
+/** Envio pesa no banco: limite por pessoa, para um script não encher o Atlas. */
+export const enforceUploadLimit = (userId: string) => enforceRateLimit(`upload:${userId}`, 60, 3_600_000);
+
+/** O nome vem do navegador: sem caminho nem caracteres de controle. */
+export const safeFileName = (name: string) => name.replace(/[\\/\u0000-\u001f]/g, "_").trim();
+
+/** Grava o arquivo no GridFS ligado ao documento. Quem chama já conferiu permissão e limites. */
+export async function storeFile(
+  doc: { _id: Types.ObjectId; workspaceId: Types.ObjectId },
+  userId: string,
+  file: File
+) {
+  const bucket = await attachmentsBucket();
+  const name = safeFileName(file.name);
   const metadata: AttachmentMeta = {
     workspaceId: doc.workspaceId,
     documentId: doc._id,
@@ -90,7 +104,7 @@ export async function uploadAttachment(
       .on("error", reject);
   });
 
-  return { id: upload.id.toString(), name };
+  return { id: upload.id.toString(), name, contentType: metadata.contentType };
 }
 
 export async function deleteAttachment(
@@ -98,6 +112,7 @@ export async function deleteAttachment(
   { documentId, attachmentId }: z.output<typeof attachmentRefSchema>
 ) {
   const doc = await loadDocument(documentId, userId);
+  if (doc.fileId?.toString() === attachmentId) fail("Este é o arquivo do documento: exclua o documento.");
   const bucket = await attachmentsBucket();
   const id = new Types.ObjectId(attachmentId);
   const [file] = await bucket.find({ _id: id, "metadata.documentId": doc._id }).toArray();

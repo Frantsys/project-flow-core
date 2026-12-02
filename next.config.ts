@@ -55,7 +55,21 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  headers: async () => [
+    { source: "/:path*", headers: securityHeaders },
+    // a pré-visualização de PDF mostra o arquivo num iframe do próprio app: só esta rota aceita
+    // ser emoldurada, e só pela mesma origem (as regras de baixo sobrescrevem as de cima)
+    {
+      source: "/api/documents/:docId/attachments/:attachmentId",
+      headers: [
+        {
+          key: "Content-Security-Policy",
+          value: csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'"),
+        },
+        { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      ],
+    },
+  ],
 };
 
 export default nextConfig;
