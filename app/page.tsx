@@ -164,57 +164,60 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="recursos" className="border-t bg-card">
-          <div className="mx-auto max-w-[1120px] px-6 py-16">
-            <h2 id="recursos" className="mb-2 text-2xl font-semibold tracking-tight">
-              Tudo que um time precisa para entregar
-            </h2>
-            <p className="mb-8 text-muted-foreground">
-              Sem integrações para montar e sem curva de aprendizado.
-            </p>
-            {/* lista com fios entre os itens, não uma grade de cards iguais */}
-            <ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map((f, i) => (
-                <li key={f.title} className="flex gap-3.5 border-t border-border-strong py-6">
-                  {/* o ícone numa mininota, alternando as cores das notas do quadro */}
-                  <span
-                    className={cn(
-                      "flex size-9 shrink-0 items-center justify-center rounded-[3px] text-note-ink",
-                      [noteBg.TASK, noteBg.STORY, noteBg.BUG][i % 3]
-                    )}
-                  >
-                    <f.icon className="size-[18px]" aria-hidden="true" />
-                  </span>
-                  <div className="flex flex-col gap-1.5">
-                    <h3 className="font-semibold">{f.title}</h3>
-                    <p className="text-sm leading-relaxed text-muted-foreground">{f.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <section aria-labelledby="recursos" className="mx-auto max-w-[1120px] px-6 py-16">
+          <h2
+            id="recursos"
+            className="mb-2 border-b-2 border-foreground pb-1.5 text-2xl font-bold tracking-tight"
+          >
+            Tudo que um time precisa para entregar
+          </h2>
+          <p className="mb-10 text-muted-foreground">
+            Sem integrações para montar e sem curva de aprendizado.
+          </p>
+          {/* os recursos são notas presas na parede: cores e inclinações alternadas, larguras soltas */}
+          <ul className="flex flex-wrap items-start gap-x-6 gap-y-8">
+            {FEATURES.map((f, i) => (
+              <li
+                key={f.title}
+                className={cn(
+                  "flex w-full flex-col gap-2 rounded-[3px] p-5 text-note-ink sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]",
+                  [noteBg.TASK, noteBg.STORY, noteBg.BUG][i % 3],
+                  ["-rotate-1", "rotate-[0.6deg]", "rotate-1", "-rotate-[0.6deg]"][i % 4],
+                  i % 2 === 1 && "lg:mt-6"
+                )}
+              >
+                <f.icon className="size-5" aria-hidden="true" />
+                <h3 className="font-heading text-[17px] leading-snug font-bold">{f.title}</h3>
+                <p className="text-sm leading-relaxed">{f.text}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section aria-labelledby="como-funciona" className="mx-auto max-w-[1120px] px-6 py-16">
-          <h2 id="como-funciona" className="mb-8 text-2xl font-semibold tracking-tight">
+          <h2
+            id="como-funciona"
+            className="mb-8 border-b-2 border-foreground pb-1.5 text-2xl font-bold tracking-tight"
+          >
             Como funciona
           </h2>
           <ol className="grid gap-6 md:grid-cols-3">
             {STEPS.map((s, i) => (
               <li key={s.title} className="flex gap-4">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-                  {i + 1}
-                </span>
+                <span className="font-heading text-[32px] leading-none font-extrabold">{i + 1}</span>
                 <div>
-                  <h3 className="mb-1 font-semibold">{s.title}</h3>
+                  <h3 className="mb-1 font-heading text-[17px] font-bold">{s.title}</h3>
                   <p className="text-sm leading-relaxed text-muted-foreground">{s.text}</p>
                 </div>
               </li>
             ))}
           </ol>
-          <div className="mt-12 flex flex-col items-start gap-4 rounded-2xl border bg-card p-8 md:flex-row md:items-center md:justify-between">
+          {/* chamada final direto na parede, só com o traço de caneta por cima */}
+          <div className="mt-16 flex flex-col items-start gap-4 border-t-2 border-foreground pt-8 md:flex-row md:items-center md:justify-between">
             <div>
-              <h2 className="mb-1 text-xl font-semibold tracking-tight">Comece em menos de um minuto</h2>
+              <h2 className="mb-1 text-[28px] leading-tight font-extrabold tracking-tight">
+                Comece em menos de um minuto
+              </h2>
               <p className="text-muted-foreground">Crie a conta com e-mail, Google ou GitHub.</p>
             </div>
             <div className="flex flex-wrap gap-3">

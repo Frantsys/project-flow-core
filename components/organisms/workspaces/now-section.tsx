@@ -9,6 +9,7 @@ import type { ProjectDTO } from "@/server/db/types";
 import { Meter } from "@/components/atoms/meter";
 import { TaskTypeIndicator } from "@/components/atoms/task-type-indicator";
 import { Button } from "@/components/ui/button";
+import { wallCard, wallCardContent, wallCardHeader, wallCardTitle } from "@/components/molecules/wall-panel";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PriorityBadge } from "@/components/atoms/priority-badge";
 
@@ -51,9 +52,9 @@ export async function NowSection({
         Agora
       </h2>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-semibold">Sprints em andamento</CardTitle>
+      <Card className={wallCard}>
+        <CardHeader className={wallCardHeader}>
+          <CardTitle className={wallCardTitle}>Sprints em andamento</CardTitle>
           <CardDescription>
             {sprints.length === 0
               ? "Nenhum projeto tem sprint ativa agora."
@@ -61,7 +62,7 @@ export async function NowSection({
           </CardDescription>
         </CardHeader>
         {sprints.length > 0 && (
-          <CardContent className="flex flex-col gap-5">
+          <CardContent className={`${wallCardContent} flex flex-col gap-5`}>
             {sprints.map(({ project, sprint }) => (
               <div key={project.id} className="flex flex-col gap-1.5">
                 <Link
@@ -92,9 +93,9 @@ export async function NowSection({
         )}
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-semibold">Com você neste workspace</CardTitle>
+      <Card className={wallCard}>
+        <CardHeader className={wallCardHeader}>
+          <CardTitle className={wallCardTitle}>Com você neste workspace</CardTitle>
           <CardDescription>
             {mine.length === 0
               ? "Nenhuma tarefa aberta atribuída a você."
@@ -107,7 +108,7 @@ export async function NowSection({
           </CardAction>
         </CardHeader>
         {mine.length > 0 && (
-          <CardContent>
+          <CardContent className={wallCardContent}>
             <ul className="flex flex-col divide-y">
               {mine.slice(0, MY_TASKS).map((t) => {
                 const overdue = !!t.dueDate && t.dueDate < today;

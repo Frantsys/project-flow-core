@@ -7,7 +7,6 @@ import { fullDate, todayInBrazil } from "@/lib/labels";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BarList, ChartCard, ColumnChart } from "@/components/molecules/charts";
 import { Meter } from "@/components/atoms/meter";
-import { StatStrip, StatTile } from "@/components/atoms/stat-tile";
 
 export default function ReportsPage({
   params,
@@ -35,25 +34,26 @@ async function Reports({ params }: { params: Promise<{ workspaceSlug: string; pr
 
   return (
     <div className="flex min-w-0 flex-col gap-5 px-6 pt-5 pb-6 md:px-8 md:pb-8">
-      <StatStrip>
-        <StatTile label="Tarefas abertas" value={m.open} hint={`de ${m.total} no projeto`} />
-        <StatTile
-          label="Concluídas"
-          value={m.done}
-          hint={m.total ? `${Math.round((m.done / m.total) * 100)}% do total` : undefined}
-        />
-        <StatTile
-          label="Atrasadas"
-          value={m.overdue}
-          hint="abertas com prazo vencido"
-          alert={m.overdue > 0}
-        />
-        <StatTile
-          label="Sprint ativa"
-          value={m.activeSprint ? `${m.activeSprint.donePoints}/${m.activeSprint.totalPoints}` : "—"}
-          hint={m.activeSprint ? `pontos em ${m.activeSprint.name}` : "nenhuma sprint em andamento"}
-        />
-      </StatStrip>
+      {/* o resumo é uma frase escrita na parede, não uma fileira de números gigantes em caixas */}
+      <p className="max-w-3xl font-heading text-[19px] leading-relaxed text-balance">
+        <b className="font-extrabold">{m.open}</b> {m.open === 1 ? "tarefa aberta" : "tarefas abertas"} de{" "}
+        {m.total}, <b className="font-extrabold">{m.done}</b> {m.done === 1 ? "concluída" : "concluídas"}
+        {m.total > 0 && ` (${Math.round((m.done / m.total) * 100)}%)`}
+        {m.overdue > 0 ? (
+          <>
+            {" e "}
+            <b className="font-extrabold text-destructive-text">
+              {m.overdue} {m.overdue === 1 ? "atrasada" : "atrasadas"}
+            </b>
+          </>
+        ) : (
+          ", nenhuma atrasada"
+        )}
+        .{" "}
+        {m.activeSprint
+          ? `Na ${m.activeSprint.name}, ${m.activeSprint.donePoints} de ${m.activeSprint.totalPoints} pontos feitos.`
+          : "Nenhuma sprint em andamento."}
+      </p>
 
       {m.activeSprint && (
         <ChartCard

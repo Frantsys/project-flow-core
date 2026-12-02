@@ -43,7 +43,7 @@ export function ProjectTabs({ base }: { base: string }) {
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-0 -z-10 rounded-md bg-card shadow-sm dark:border dark:border-input dark:bg-input/30"
+                      className="absolute inset-0 -z-10 rounded-md bg-card shadow-sm dark:border dark:border-border-strong dark:bg-background"
                       style={{ viewTransitionName: "tab-active" }}
                     />
                   )}

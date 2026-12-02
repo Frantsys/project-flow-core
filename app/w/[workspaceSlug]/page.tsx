@@ -12,6 +12,7 @@ import { roleLabel, todayInBrazil } from "@/lib/labels";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { wallCard, wallCardContent, wallCardHeader, wallCardTitle } from "@/components/molecules/wall-panel";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Empty,
@@ -101,7 +102,7 @@ async function Overview({ params }: { params: Promise<{ workspaceSlug: string }>
       )}
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-base font-semibold">Projetos</h2>
+        <h2 className="border-b-2 border-foreground pb-1.5 font-heading text-[17px] font-bold">Projetos</h2>
         {projects.length === 0 ? (
           <Empty className="border">
             <EmptyHeader>
@@ -125,9 +126,10 @@ async function Overview({ params }: { params: Promise<{ workspaceSlug: string }>
                 href={`/w/${workspace.slug}/projects/${project.key}`}
                 className="group rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
-                <Card className="h-full transition-colors group-hover:border-border-strong">
+                {/* projeto como um trecho contornado da parede, sem cartão branco */}
+                <Card className="h-full rounded-[4px] bg-transparent shadow-none ring-0 transition-colors group-hover:border-foreground">
                   <CardHeader>
-                    <CardTitle className="text-[15px] font-semibold">{project.name}</CardTitle>
+                    <CardTitle className="font-heading text-[15px] font-bold">{project.name}</CardTitle>
                     <CardAction>
                       <Badge variant="outline">{project.key}</Badge>
                     </CardAction>
@@ -143,16 +145,16 @@ async function Overview({ params }: { params: Promise<{ workspaceSlug: string }>
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-semibold">Membros</CardTitle>
+        <Card className={wallCard}>
+          <CardHeader className={wallCardHeader}>
+            <CardTitle className={wallCardTitle}>Membros</CardTitle>
             <CardAction>
               <Button variant="link" size="sm" asChild>
                 <Link href={`/w/${workspace.slug}/settings?tab=membros`}>Gerenciar</Link>
               </Button>
             </CardAction>
           </CardHeader>
-          <CardContent>
+          <CardContent className={wallCardContent}>
             <ItemGroup>
               {workspace.members.map((member) => (
                 <Item key={member.id} size="sm" className="px-0">
@@ -172,16 +174,16 @@ async function Overview({ params }: { params: Promise<{ workspaceSlug: string }>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-semibold">Atividade recente</CardTitle>
+        <Card className={wallCard}>
+          <CardHeader className={wallCardHeader}>
+            <CardTitle className={wallCardTitle}>Atividade recente</CardTitle>
             <CardAction>
               <Button variant="link" size="sm" asChild>
                 <Link href={`/w/${workspace.slug}/settings?tab=historico`}>Ver tudo</Link>
               </Button>
             </CardAction>
           </CardHeader>
-          <CardContent>
+          <CardContent className={wallCardContent}>
             <HistoryList entries={activity} />
           </CardContent>
         </Card>

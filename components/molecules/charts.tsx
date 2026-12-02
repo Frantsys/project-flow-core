@@ -1,5 +1,5 @@
 import type { BarDatum } from "@/lib/project-metrics";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { WallPanel } from "@/components/molecules/wall-panel";
 import { pct } from "@/components/atoms/meter";
 
 /**
@@ -17,14 +17,11 @@ export function ChartCard({
   description?: string;
   children: React.ReactNode;
 }) {
+  // na parede, não num cartão branco: título sublinhado a caneta como as colunas do quadro
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="font-semibold">{title}</CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
+    <WallPanel title={title} description={description}>
+      {children}
+    </WallPanel>
   );
 }
 

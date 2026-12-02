@@ -1,0 +1,352 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T00:00:00Z",
+  "title": "Design System: Project Flow",
+  "extensions": {
+    "colorMeta": {
+      "pen-blue": {
+        "role": "primary",
+        "displayName": "Azul-caneta",
+        "tonalRamp": [
+          "oklch(15% 0.14 272)",
+          "oklch(25% 0.14 272)",
+          "oklch(35% 0.14 272)",
+          "oklch(48% 0.14 272)",
+          "oklch(60% 0.14 272)",
+          "oklch(72% 0.14 272)",
+          "oklch(84% 0.14 272)",
+          "oklch(95% 0.14 272)"
+        ]
+      },
+      "note-task": {
+        "role": "secondary",
+        "displayName": "Amarelo da nota-tarefa",
+        "tonalRamp": [
+          "oklch(15% 0.17 98)",
+          "oklch(25% 0.17 98)",
+          "oklch(35% 0.17 98)",
+          "oklch(48% 0.17 98)",
+          "oklch(60% 0.17 98)",
+          "oklch(72% 0.17 98)",
+          "oklch(84% 0.17 98)",
+          "oklch(95% 0.17 98)"
+        ]
+      },
+      "note-bug": {
+        "role": "secondary",
+        "displayName": "Rosa da nota-bug",
+        "tonalRamp": [
+          "oklch(15% 0.12 0)",
+          "oklch(25% 0.12 0)",
+          "oklch(35% 0.12 0)",
+          "oklch(48% 0.12 0)",
+          "oklch(60% 0.12 0)",
+          "oklch(72% 0.12 0)",
+          "oklch(84% 0.12 0)",
+          "oklch(95% 0.12 0)"
+        ]
+      },
+      "note-story": {
+        "role": "secondary",
+        "displayName": "Ciano da nota-história",
+        "tonalRamp": [
+          "oklch(15% 0.09 220)",
+          "oklch(25% 0.09 220)",
+          "oklch(35% 0.09 220)",
+          "oklch(48% 0.09 220)",
+          "oklch(60% 0.09 220)",
+          "oklch(72% 0.09 220)",
+          "oklch(84% 0.09 220)",
+          "oklch(95% 0.09 220)"
+        ]
+      },
+      "note-done": {
+        "role": "tertiary",
+        "displayName": "Verde-carimbo",
+        "tonalRamp": [
+          "oklch(15% 0.1 150)",
+          "oklch(25% 0.1 150)",
+          "oklch(35% 0.1 150)",
+          "oklch(48% 0.1 150)",
+          "oklch(60% 0.1 150)",
+          "oklch(72% 0.1 150)",
+          "oklch(84% 0.1 150)",
+          "oklch(95% 0.1 150)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "tonalRamp": [
+          "oklch(15% 0.04 275)",
+          "oklch(25% 0.04 275)",
+          "oklch(35% 0.04 275)",
+          "oklch(48% 0.04 275)",
+          "oklch(60% 0.04 275)",
+          "oklch(72% 0.04 275)",
+          "oklch(84% 0.04 275)",
+          "oklch(95% 0.04 275)"
+        ]
+      },
+      "wall": {
+        "role": "neutral",
+        "displayName": "Parede de quadro branco",
+        "tonalRamp": [
+          "oklch(15% 0.008 265)",
+          "oklch(25% 0.008 265)",
+          "oklch(35% 0.008 265)",
+          "oklch(48% 0.008 265)",
+          "oklch(60% 0.008 265)",
+          "oklch(72% 0.008 265)",
+          "oklch(84% 0.008 265)",
+          "oklch(95% 0.008 265)"
+        ]
+      },
+      "dark-wall": {
+        "role": "neutral",
+        "displayName": "Lousa grafite",
+        "tonalRamp": [
+          "oklch(15% 0.005 270)",
+          "oklch(25% 0.005 270)",
+          "oklch(35% 0.005 270)",
+          "oklch(48% 0.005 270)",
+          "oklch(60% 0.005 270)",
+          "oklch(72% 0.005 270)",
+          "oklch(84% 0.005 270)",
+          "oklch(95% 0.005 270)"
+        ]
+      },
+      "dark-rail": {
+        "role": "primary",
+        "displayName": "Trilho noturno",
+        "tonalRamp": [
+          "oklch(15% 0.09 272)",
+          "oklch(25% 0.09 272)",
+          "oklch(35% 0.09 272)",
+          "oklch(48% 0.09 272)",
+          "oklch(60% 0.09 272)",
+          "oklch(72% 0.09 272)",
+          "oklch(84% 0.09 272)",
+          "oklch(95% 0.09 272)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Só o título da página inicial."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Seções da página inicial e título do projeto."
+      },
+      "title": {
+        "displayName": "Título a caneta",
+        "purpose": "Painéis, colunas, recursos, logo."
+      },
+      "note-title": {
+        "displayName": "Título da nota",
+        "purpose": "Título da tarefa no quadro."
+      },
+      "body": {
+        "displayName": "Interface",
+        "purpose": "Texto da interface."
+      },
+      "label": {
+        "displayName": "Rótulo da nota",
+        "purpose": "Código e tipo no topo da nota; grupos do trilho."
+      },
+      "stamp": {
+        "displayName": "Carimbo",
+        "purpose": "FEITO, NA LIXEIRA, IRREVERSÍVEL."
+      },
+      "code": {
+        "displayName": "Código",
+        "purpose": "Identificadores de tarefa."
+      }
+    },
+    "shadows": [
+      {
+        "name": "note-lifted",
+        "value": "6px 12px 20px rgba(21,23,43,0.24)",
+        "purpose": "Nota arrastada e meio da note-peel."
+      },
+      {
+        "name": "note-fallen",
+        "value": "6px 12px 20px rgba(21,23,43,0.2)",
+        "purpose": "Nota caída do 404 e das telas de erro."
+      }
+    ],
+    "motion": [
+      {
+        "name": "motion-exit",
+        "value": "120ms",
+        "purpose": "Saída do conteúdo antigo."
+      },
+      {
+        "name": "motion-enter",
+        "value": "220ms",
+        "purpose": "Entrada do conteúdo novo."
+      },
+      {
+        "name": "motion-move",
+        "value": "320ms",
+        "purpose": "Subida de 6 px, deslize de aba e de item ativo."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Curva de entrada e deslize."
+      },
+      {
+        "name": "drag-tilt",
+        "value": "rotate(-2.5deg)",
+        "purpose": "Cópia da nota sob o cursor; zerada com movimento reduzido."
+      },
+      {
+        "name": "note-peel",
+        "value": "1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.8s both",
+        "purpose": "Nota descola e assenta na página inicial, só com motion-safe."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Nota de tarefa",
+      "kind": "card",
+      "refersTo": "note-task",
+      "description": "Tarefa no quadro: cor chapada pelo tipo, tinta por cima, sem sombra; prazo atrasado em placa de tinta.",
+      "html": "<a class=\"ds-note\" href=\"#\" style=\"background:#ffe45c\"><span class=\"ds-note-top\"><code>PF-6</code> · Tarefa<span class=\"ds-dots\"><i></i><i></i><i></i></span></span><span class=\"ds-note-title\">Estado vazio do quadro</span><span class=\"ds-note-meta\"><span class=\"ds-pts\">3 pts</span><span class=\"ds-plate\">atrasada · 26 nov</span></span></a>",
+      "css": ".ds-note{display:flex;flex-direction:column;gap:8px;width:240px;padding:12px;border-radius:3px;color:#15172b;text-decoration:none;font-family:'Schibsted Grotesk',sans-serif;transition:translate 150ms}.ds-note:hover{translate:0 -2px}.ds-note:focus-visible{outline:3px solid #1e2a78;outline-offset:2px}.ds-note-top{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.025em;text-transform:uppercase;opacity:.8}.ds-note-top code{font-family:'Geist Mono',monospace}.ds-dots{margin-left:auto;display:inline-flex;gap:3px}.ds-dots i{width:8px;height:8px;border-radius:50%;background:currentColor}.ds-note-title{font-family:'Bricolage Grotesque',sans-serif;font-size:15px;font-weight:700;line-height:1.375}.ds-note-meta{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500}.ds-pts{border-radius:3px;background:rgb(21 23 43/.1);padding:0 6px;line-height:20px}.ds-plate{border-radius:3px;background:#15172b;color:#fff;padding:0 6px;line-height:20px}"
+    },
+    {
+      "name": "Nota de bug",
+      "kind": "card",
+      "refersTo": "note-bug",
+      "description": "Bug no quadro; o prazo de hoje vira placa de tinta.",
+      "html": "<a class=\"ds-note\" href=\"#\" style=\"background:#ff9ebb\"><span class=\"ds-note-top\"><code>PF-6</code> · Bug<span class=\"ds-dots\"><i></i><i></i><i></i><i></i></span></span><span class=\"ds-note-title\">Estado vazio do quadro</span><span class=\"ds-note-meta\"><span class=\"ds-pts\">3 pts</span><span class=\"ds-plate\">hoje</span></span></a>",
+      "css": ".ds-note{display:flex;flex-direction:column;gap:8px;width:240px;padding:12px;border-radius:3px;color:#15172b;text-decoration:none;font-family:'Schibsted Grotesk',sans-serif;transition:translate 150ms}.ds-note:hover{translate:0 -2px}.ds-note:focus-visible{outline:3px solid #1e2a78;outline-offset:2px}.ds-note-top{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.025em;text-transform:uppercase;opacity:.8}.ds-note-top code{font-family:'Geist Mono',monospace}.ds-dots{margin-left:auto;display:inline-flex;gap:3px}.ds-dots i{width:8px;height:8px;border-radius:50%;background:currentColor}.ds-note-title{font-family:'Bricolage Grotesque',sans-serif;font-size:15px;font-weight:700;line-height:1.375}.ds-note-meta{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500}.ds-pts{border-radius:3px;background:rgb(21 23 43/.1);padding:0 6px;line-height:20px}.ds-plate{border-radius:3px;background:#15172b;color:#fff;padding:0 6px;line-height:20px}"
+    },
+    {
+      "name": "Nota de história concluída",
+      "kind": "card",
+      "refersTo": "note-story",
+      "description": "Concluída não some: ganha o carimbo FEITO.",
+      "html": "<a class=\"ds-note\" href=\"#\" style=\"background:#86d9f2\"><span class=\"ds-note-top\"><code>PF-6</code> · História<span class=\"ds-dots\"><i></i><i></i></span></span><span class=\"ds-note-title\">Estado vazio do quadro</span><span class=\"ds-note-meta\"><span class=\"ds-pts\">3 pts</span><span class=\"ds-stamp\" style=\"margin-left:auto\">Feito</span></span></a>",
+      "css": ".ds-note{display:flex;flex-direction:column;gap:8px;width:240px;padding:12px;border-radius:3px;color:#15172b;text-decoration:none;font-family:'Schibsted Grotesk',sans-serif;transition:translate 150ms}.ds-note:hover{translate:0 -2px}.ds-note:focus-visible{outline:3px solid #1e2a78;outline-offset:2px}.ds-note-top{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.025em;text-transform:uppercase;opacity:.8}.ds-note-top code{font-family:'Geist Mono',monospace}.ds-dots{margin-left:auto;display:inline-flex;gap:3px}.ds-dots i{width:8px;height:8px;border-radius:50%;background:currentColor}.ds-note-title{font-family:'Bricolage Grotesque',sans-serif;font-size:15px;font-weight:700;line-height:1.375}.ds-note-meta{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500}.ds-pts{border-radius:3px;background:rgb(21 23 43/.1);padding:0 6px;line-height:20px}.ds-plate{border-radius:3px;background:#15172b;color:#fff;padding:0 6px;line-height:20px}.ds-stamp{display:inline-block;transform:rotate(-6deg);border:2px solid #0f5a2b;color:#0f5a2b;padding:0 6px;font-family:'Bricolage Grotesque',sans-serif;font-size:11px;line-height:16px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}"
+    },
+    {
+      "name": "Carimbo",
+      "kind": "chip",
+      "refersTo": "stamp-done",
+      "description": "Estado carimbado: FEITO, NA LIXEIRA, IRREVERSÍVEL.",
+      "html": "<span class=\"ds-stamp\">Feito</span> <span class=\"ds-stamp ds-stamp-danger\">Na lixeira</span>",
+      "css": ".ds-stamp{display:inline-block;transform:rotate(-6deg);border:2px solid #0f5a2b;color:#0f5a2b;padding:0 6px;font-family:'Bricolage Grotesque',sans-serif;font-size:11px;line-height:16px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.ds-stamp-danger{border-color:#a8161c;color:#a8161c}"
+    },
+    {
+      "name": "Painel a caneta",
+      "kind": "custom",
+      "refersTo": "wall-panel",
+      "description": "Coluna ou painel sem caixa: título sobre traço de 2 px na cor do texto.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-panel-head\"><h2>Em Andamento</h2><span>4</span></div><p>Conteúdo direto na parede.</p></section>",
+      "css": ".ds-panel{display:flex;flex-direction:column;gap:16px;width:264px;color:#15172b}.ds-panel-head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid currentColor;padding-bottom:6px}.ds-panel-head h2{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:17px;font-weight:700}.ds-panel-head span,.ds-panel p{margin:0;font-size:14px;color:#525870}"
+    },
+    {
+      "name": "Trilho",
+      "kind": "nav",
+      "refersTo": "rail",
+      "description": "Barra lateral azul-caneta; o item ativo é uma nota amarela.",
+      "html": "<nav class=\"ds-rail\"><a href=\"#\" class=\"ds-rail-item\" aria-current=\"page\">Quadro</a><a href=\"#\" class=\"ds-rail-item\">Minhas tarefas</a><a href=\"#\" class=\"ds-rail-item\">Documentos</a></nav>",
+      "css": ".ds-rail{display:flex;flex-direction:column;gap:2px;width:220px;padding:8px;background:#1e2a78;font-family:'Schibsted Grotesk',sans-serif;font-size:14px}.ds-rail-item{padding:6px 8px;border-radius:3.6px;color:#dfe3ff;text-decoration:none}.ds-rail-item:hover{background:#2b3893;color:#fff}.ds-rail-item:focus-visible{outline:2px solid #ffe45c}.ds-rail-item[aria-current=page]{background:#ffe45c;color:#15172b;font-weight:500}"
+    },
+    {
+      "name": "Botão principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal: azul-caneta no claro, amarelo no escuro.",
+      "html": "<button class=\"ds-btn\">Nova tarefa</button>",
+      "css": ".ds-btn{height:32px;padding:0 10px;border:1px solid transparent;border-radius:6px;background:#1e2a78;color:#fff;font-family:'Schibsted Grotesk',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all 150ms}.ds-btn:hover{background:rgb(30 42 120/.8)}.ds-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgb(30 42 120/.5)}.ds-btn:active{translate:0 1px}"
+    },
+    {
+      "name": "Campo em cartão de formulário",
+      "kind": "input",
+      "refersTo": "form-card",
+      "description": "Formulários e ajustes ficam em cartões brancos.",
+      "html": "<div class=\"ds-form\"><label>Nome do projeto<input class=\"ds-input\" value=\"Project Flow\"></label></div>",
+      "css": ".ds-form{padding:20px;border:1px solid #d2d6df;border-radius:8.4px;background:#fff;font-family:'Schibsted Grotesk',sans-serif;font-size:14px;color:#15172b}.ds-form label{display:flex;flex-direction:column;gap:6px;font-weight:500}.ds-input{height:32px;padding:0 10px;border:1px solid #c9cdd8;border-radius:6px;font:inherit;font-weight:400;caret-color:#2232a3}.ds-input:focus-visible{outline:none;border-color:#1e2a78;box-shadow:0 0 0 3px rgb(30 42 120/.5)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Parede da retro",
+    "overview": "O app é a parede de post-its do time: fundo de quadro branco com grade de pontos, um trilho lateral azul-caneta e as tarefas como notas chapadas, coloridas pelo tipo. Tudo que é estrutura (colunas, painéis, seções) é marcado a caneta, com um traço sob o título, e não com caixas. O que é estado vira gesto de parede: prioridade em adesivos de votação, concluída ganha carimbo, atraso vira placa de tinta.\n\nAs notas são planas: sem papel, dobra, textura ou sombra em repouso. A sombra só aparece quando a nota descola (arrastando, na entrada da página inicial, na nota caída do 404). No escuro, a parede vira lousa grafite e as notas mantêm a cor; a tinta sobre elas não muda.\n\nA densidade é de ferramenta de trabalho diário: notas compactas, texto em quatro tamanhos com hierarquia por peso e caixa, movimento curto. A personalidade mora nos detalhes (inclinação, carimbo, pontos), nunca no caminho de quem está trabalhando.",
+    "keyCharacteristics": [
+      "Grade de pontos da parede no `body` (1 px a cada 16 px); cartões e notas a cobrem.",
+      "Notas chapadas por tipo, texto sempre na tinta.",
+      "Estrutura a caneta: traço de 2 px na cor do texto sob títulos de colunas e painéis.",
+      "Trilho azul-caneta com o item ativo como nota amarela.",
+      "Sombra e inclinação só no gesto de descolar."
+    ],
+    "rules": [
+      {
+        "name": "The Ink-On-Notes Rule",
+        "body": "Texto sobre nota é sempre a tinta (`text-note-ink`), nos dois temas. Menus e botões dentro da nota usam a tinta com 10% no hover, nunca as cores da interface.",
+        "section": "colors"
+      },
+      {
+        "name": "The Color-Is-Type Rule",
+        "body": "A cor de uma nota diz o tipo da tarefa (`noteBg` em `lib/labels.ts`) e nada mais. Prioridade, prazo e estado vão em pontos, placas e carimbos, nunca em outra cor de fundo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rail Remap Rule",
+        "body": "Dentro do trilho (`.rail`) os componentes comuns leem cores remapeadas (texto claro, contornos azuis); não crie variantes próprias para o trilho.",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight-Not-Size Rule",
+        "body": "Hierarquia por peso e caixa dentro de poucos tamanhos; não acrescente tamanhos novos para separar níveis.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Números em tabelas, pontos e contagens usam algarismos tabulares.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-Wall Rule",
+        "body": "Notas, colunas e painéis não têm sombra, borda nem anel. Sombra é sinal de que a nota saiu da parede.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** colorir notas só pelo tipo, com `noteBg` e texto `text-note-ink`.",
+      "**Do** marcar colunas, painéis e seções com o título sobre traço de 2 px na cor do texto (`WallPanel` ou `wallCard*`).",
+      "**Do** mostrar prioridade com pontos de votação, conclusão com o carimbo FEITO e prazo atrasado ou de hoje com placa de tinta.",
+      "**Do** reservar sombra e inclinação forte para a nota que descola (arrastar, `note-peel`, nota caída).",
+      "**Do** manter formulários e telas de ajustes em cartões brancos.",
+      "**Do** respeitar `prefers-reduced-motion` em todo gesto novo (`motion-safe:` / `motion-reduce:`)."
+    ],
+    "donts": [
+      "**Don't** pôr cartões brancos por trás de conteúdo de leitura (quadro, visão geral, relatórios, listas): o conteúdo fica direto na parede.",
+      "**Don't** montar faixas de números grandes em destaque (hero metrics) no topo das telas.",
+      "**Don't** usar borda lateral colorida como marcador de item ou aba.",
+      "**Don't** usar índigo/violeta como cor de acento da interface; o acento é o azul-caneta no claro e o amarelo no escuro.",
+      "**Don't** dar sombra, borda, dobra ou textura de papel às notas em repouso.",
+      "**Don't** colocar texto em cor de interface sobre uma nota, nem trocar a cor da nota para sinalizar prioridade ou prazo."
+    ]
+  }
+}
