@@ -49,6 +49,7 @@ import {
   type WorkspaceMemberDTO,
 } from "@/server/db/types";
 import type { WorkspaceRole } from "@/server/db/models";
+import { Stamp } from "@/components/atoms/stamp";
 
 const NONE = "none"; // o Select do Radix não aceita valor vazio
 
@@ -134,11 +135,7 @@ export function TaskDetail({
         <span className="text-[13px] font-semibold tracking-wide whitespace-nowrap uppercase">
           <span className="font-mono">{task.code}</span> · {typeLabel[task.type]}
         </span>
-        {done && (
-          <span className="-rotate-6 border-2 border-note-done px-1.5 font-heading text-xs font-extrabold tracking-widest text-note-done uppercase">
-            Feito
-          </span>
-        )}
+        {done && <Stamp>Feito</Stamp>}
         {pending && <Spinner />}
         <span className="flex-1" />
         <Button variant="ghost" size="sm" onClick={copyLink}>

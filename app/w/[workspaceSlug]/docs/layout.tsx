@@ -7,7 +7,8 @@ import { DocTree } from "@/components/organisms/docs/doc-tree";
 export default function DocsLayout({ children, params }: LayoutProps<"/w/[workspaceSlug]/docs">) {
   return (
     <div data-full-height className="flex min-h-svh flex-wrap">
-      <aside className="flex-[1_1_240px] border-b md:max-w-[280px] md:border-r md:border-b-0">
+      {/* a árvore é um painel branco ao lado da parede, como a coluna de referência da retro */}
+      <aside className="flex-[1_1_240px] border-b bg-card md:max-w-[280px] md:border-r md:border-b-0">
         <Suspense fallback={<TreeSkeleton />}>
           <Tree params={params} />
         </Suspense>

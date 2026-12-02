@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { UserAvatar } from "@/components/atoms/user-avatar";
 import { VoteDots } from "@/components/atoms/vote-dots";
 import { TaskStatusMenu } from "@/components/molecules/task-status-menu";
+import { Stamp } from "@/components/atoms/stamp";
 
 export type TaskCardProps = {
   task: TaskDTO;
@@ -111,9 +112,7 @@ export function TaskCard({
           {done && (
             // concluída não some: fica carimbada (a carteira de bilhetes da direção), na linha de baixo
             // para nunca cobrir o título
-            <span className="ml-auto shrink-0 -rotate-6 border-2 border-note-done px-1 font-heading text-[11px] leading-4 font-extrabold tracking-widest text-note-done uppercase">
-              Feito
-            </span>
+            <Stamp className="ml-auto">Feito</Stamp>
           )}
           {task.assignee ? (
             <UserAvatar

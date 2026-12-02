@@ -293,15 +293,18 @@ export function DocumentEditor({ doc, workspace, ancestors, childCount }: Docume
           </TabsContent>
           <TabsContent value="preview" className="min-h-[60svh] px-1">
             {toc.length >= 3 && (
-              <nav aria-label="Neste documento" className="mb-6 rounded-lg border bg-muted/40 px-4 py-3">
-                <p className="mb-1.5 text-xs font-medium text-muted-foreground">Neste documento</p>
+              // o sumário é uma nota amarela presa no topo do texto; a tinta por cima nos dois temas
+              <nav
+                aria-label="Neste documento"
+                className="mb-6 rounded-[3px] bg-note-task px-4 py-3 text-note-ink"
+              >
+                <p className="mb-1.5 text-[11px] font-semibold tracking-wide uppercase opacity-80">
+                  Neste documento
+                </p>
                 <ol className="flex flex-col gap-1 text-sm">
                   {toc.map((h) => (
                     <li key={h.slug} style={{ paddingLeft: (h.level - 1) * 14 }}>
-                      <a
-                        href={`#${h.slug}`}
-                        className="text-text-secondary hover:text-foreground hover:underline"
-                      >
+                      <a href={`#${h.slug}`} className="font-medium underline-offset-4 hover:underline">
                         {h.text}
                       </a>
                     </li>

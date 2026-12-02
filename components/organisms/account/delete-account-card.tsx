@@ -1,5 +1,6 @@
 "use client";
 
+import { Stamp } from "@/components/atoms/stamp";
 import { useState } from "react";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
@@ -47,9 +48,13 @@ export function DeleteAccountCard({
   }
 
   return (
-    <Card className="border-destructive-border">
+    // zona de perigo: o cartão é igual aos outros; quem avisa é o carimbo, não um cartão todo vermelho
+    <Card>
       <CardHeader>
-        <CardTitle className="font-semibold text-danger-fg">Excluir conta</CardTitle>
+        <CardTitle className="flex items-center gap-3 font-semibold">
+          Excluir conta
+          <Stamp tone="danger">Irreversível</Stamp>
+        </CardTitle>
         <CardDescription>
           Você sai de todos os workspaces e as tarefas atribuídas a você ficam sem responsável. Comentários e
           histórico continuam, sem o seu nome. Não pode ser desfeito.

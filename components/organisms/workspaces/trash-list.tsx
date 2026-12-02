@@ -9,6 +9,7 @@ import type { TrashItemDTO } from "@/server/db/types";
 import { timeAgo } from "@/lib/history-format";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Stamp } from "@/components/atoms/stamp";
 
 const daysLeft = (iso: string) => Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
 
@@ -34,6 +35,10 @@ export function TrashList({ items }: { items: TrashItemDTO[] }) {
           return (
             <li key={item.id} className="flex items-center gap-3 px-4 py-3 text-sm">
               <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              {/* o item excluído não some de vez: fica carimbado até o prazo acabar */}
+              <Stamp tone="muted" className="max-sm:hidden">
+                Na lixeira
+              </Stamp>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">
                   <span className="sr-only">{item.kind === "TASK" ? "Tarefa" : "Documento"}: </span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Stamp } from "@/components/atoms/stamp";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -108,9 +109,13 @@ export function DeleteWorkspaceCard({
   }
 
   return (
-    <Card className="border-destructive-border">
+    // zona de perigo: o cartão é igual aos outros; quem avisa é o carimbo, não um cartão todo vermelho
+    <Card>
       <CardHeader>
-        <CardTitle className="font-semibold text-danger-fg">Excluir workspace</CardTitle>
+        <CardTitle className="flex items-center gap-3 font-semibold">
+          Excluir workspace
+          <Stamp tone="danger">Irreversível</Stamp>
+        </CardTitle>
         <CardDescription>
           Remove projetos, tarefas e documentos. Não pode ser desfeito. Só o dono do workspace pode excluir.
         </CardDescription>

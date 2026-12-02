@@ -4,7 +4,10 @@ import { cn } from "@/lib/utils";
 import type { NotificationDTO } from "@/server/services/notification.service";
 import { UserAvatar } from "@/components/atoms/user-avatar";
 
-/** Uma notificação clicável: quem, o quê e quando; não lida ganha fundo e ponto. */
+/**
+ * Uma notificação clicável: quem, o quê e quando. Não lida é uma nota amarela presa na lista (com a
+ * tinta por cima, nos dois temas); lida volta ao papel branco.
+ */
 export function NotificationItem({
   notification: n,
   onOpen,
@@ -20,9 +23,9 @@ export function NotificationItem({
       type="button"
       onClick={() => onOpen(n)}
       className={cn(
-        "flex w-full items-start text-left outline-none hover:bg-muted/60 focus-visible:bg-muted",
+        "flex w-full items-start text-left outline-none focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring",
         compact ? "gap-2.5 px-3 py-2.5 text-[13px]" : "gap-3 px-4 py-3 text-sm",
-        !n.read && "bg-info-bg/40"
+        n.read ? "hover:bg-muted/60" : "bg-note-task text-note-ink hover:bg-note-task/85"
       )}
     >
       <UserAvatar name={n.actor?.name ?? "?"} image={n.actor?.image} size={compact ? "sm" : undefined} />
@@ -30,10 +33,12 @@ export function NotificationItem({
         <span className={cn("block", !n.read && "font-medium")}>
           {describeNotification(n.type, n.actor?.name ?? "Alguém", n.title)}
         </span>
-        <span className="text-xs text-muted-foreground">{timeAgo(n.createdAt)}</span>
+        <span className={cn("text-xs", n.read ? "text-muted-foreground" : "opacity-75")}>
+          {timeAgo(n.createdAt)}
+        </span>
       </span>
       {!n.read && (
-        <span className="mt-1.5 size-2 shrink-0 rounded-full bg-info-fg">
+        <span className="mt-1.5 size-2 shrink-0 rounded-full bg-note-ink">
           <span className="sr-only">Não lida</span>
         </span>
       )}
