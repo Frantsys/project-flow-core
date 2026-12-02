@@ -8,8 +8,9 @@ export default function TaskPage({
   params,
 }: PageProps<"/w/[workspaceSlug]/projects/[projectKey]/tasks/[code]">) {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col p-0 md:p-6">
-      <div className="flex min-h-[70svh] flex-col overflow-hidden border bg-card md:rounded-xl">
+    // mesma margem das outras abas do projeto: o cartão começa alinhado ao título, não no meio da tela
+    <div className="flex w-full max-w-3xl flex-col px-6 pt-5 pb-6 md:px-8 md:pb-8">
+      <div className="flex min-h-[70svh] flex-col overflow-hidden rounded-xl border bg-card">
         <Suspense fallback={<Skeleton className="m-5 h-96" />}>
           <Reveal>
             <TaskDetailLoader params={params} variant="page" />

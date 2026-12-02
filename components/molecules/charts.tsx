@@ -48,7 +48,7 @@ export function BarList({ data, unit, empty }: { data: BarDatum[]; unit: [string
             <span className="h-2.5 rounded-r-sm bg-muted" title={text}>
               <span
                 className="block h-full rounded-r-sm bg-chart-1 transition-opacity group-hover:opacity-80"
-                style={{ width: `${max ? (d.value / max) * 100 : 0}%` }}
+                style={{ width: `${max ? (d.value / max) * 100 : 0}%`, backgroundColor: d.color }}
               />
             </span>
             <span className="text-right font-medium tabular-nums">

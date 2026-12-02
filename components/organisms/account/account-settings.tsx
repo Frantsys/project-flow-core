@@ -68,12 +68,13 @@ export function AccountSettings({ account }: { account: AccountDTO }) {
         aria-label="Seções da conta"
         className="sticky top-0 z-10 -mx-2 -mt-2 bg-sidebar/95 px-2 py-2 backdrop-blur supports-backdrop-filter:bg-sidebar/80"
       >
-        <ul className="flex gap-1.5 overflow-x-auto">
+        {/* mesmo desenho das abas de Configurações (TabsList), para não parecer uma fileira de botões */}
+        <ul className="flex w-fit max-w-full [scrollbar-width:none] gap-0.5 overflow-x-auto rounded-lg bg-muted p-[3px]">
           {sections.map((s) => (
             <li key={s.id} className="shrink-0">
               <a
                 href={`#${s.id}`}
-                className="inline-flex h-8 items-center rounded-md border bg-background px-3 text-sm whitespace-nowrap text-text-secondary outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="inline-flex h-7 items-center rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:bg-background hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 {s.label}
               </a>

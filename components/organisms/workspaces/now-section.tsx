@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, ListChecks } from "lucide-react";
+import { CalendarClock } from "lucide-react";
 import { fullDate, shortDate } from "@/lib/labels";
 import { projectMetrics } from "@/lib/project-metrics";
 import { cn } from "@/lib/utils";
@@ -63,22 +63,29 @@ export async function NowSection({
         {sprints.length > 0 && (
           <CardContent className="flex flex-col gap-5">
             {sprints.map(({ project, sprint }) => (
-              <div key={project.id} className="flex flex-col gap-2">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                  <Link
-                    href={`/w/${workspaceSlug}/projects/${project.key}/backlog`}
-                    className="text-sm font-medium underline-offset-4 hover:underline"
-                  >
-                    {project.name} · {sprint.name}
-                  </Link>
-                  {sprint.endDate && (
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <CalendarClock className="size-3.5" aria-hidden="true" />
-                      termina em {fullDate(sprint.endDate)}
-                    </span>
-                  )}
-                </div>
-                <Meter label="Pontos concluídos" value={sprint.donePoints} total={sprint.totalPoints} />
+              <div key={project.id} className="flex flex-col gap-1.5">
+                <Link
+                  href={`/w/${workspaceSlug}/projects/${project.key}/backlog`}
+                  className="self-start text-sm font-medium underline-offset-4 hover:underline"
+                >
+                  {project.name} · {sprint.name}
+                </Link>
+                {/* a descrição do card já diz que são pontos: a legenda da barra fica com o prazo */}
+                <Meter
+                  label={`Pontos concluídos em ${project.name} · ${sprint.name}`}
+                  caption={
+                    sprint.endDate ? (
+                      <span className="flex items-center gap-1 text-xs">
+                        <CalendarClock className="size-3.5" aria-hidden="true" />
+                        termina em {fullDate(sprint.endDate)}
+                      </span>
+                    ) : (
+                      <span className="text-xs">sem data de fim</span>
+                    )
+                  }
+                  value={sprint.donePoints}
+                  total={sprint.totalPoints}
+                />
               </div>
             ))}
           </CardContent>
@@ -95,10 +102,7 @@ export async function NowSection({
           </CardDescription>
           <CardAction>
             <Button variant="link" size="sm" asChild>
-              <Link href="/my-work">
-                <ListChecks aria-hidden="true" />
-                Ver todas
-              </Link>
+              <Link href="/my-work">Ver todas</Link>
             </Button>
           </CardAction>
         </CardHeader>

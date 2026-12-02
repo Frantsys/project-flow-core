@@ -183,6 +183,23 @@
   }
   html {
     @apply font-sans;
+    /* superfícies do navegador também na paleta: rolagem, seleção, cursor e controles nativos */
+    scrollbar-color: var(--border-strong) transparent;
+    accent-color: var(--primary);
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--info-fg) 22%, transparent);
+  }
+  input,
+  textarea,
+  [contenteditable] {
+    caret-color: var(--info-fg);
+  }
+  /* números em colunas alinham pelos dígitos */
+  td,
+  th,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 }
 

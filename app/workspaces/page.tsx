@@ -27,7 +27,7 @@ export default function WorkspacesPage() {
   return (
     <div className="min-h-svh bg-sidebar">
       <AppHeader current="/workspaces" />
-      <main className="mx-auto flex max-w-[1040px] flex-col gap-6 px-6 py-10">
+      <main className="mx-auto flex w-full max-w-[880px] flex-col gap-6 px-6 py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="mb-1 text-2xl font-semibold tracking-tight">Seus workspaces</h1>

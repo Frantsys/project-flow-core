@@ -1,9 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Bell, ChartColumn, FileText, Keyboard, ShieldCheck, SquareKanban, UsersRound } from "lucide-react";
+import { Bell, ChartColumn, FileText, Keyboard, ShieldCheck, SquareKanban } from "lucide-react";
 import { Logo } from "@/components/atoms/logo";
 import { DemoButton } from "@/components/molecules/demo-banner";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -90,10 +89,7 @@ export default function Home() {
       <main className="flex-1">
         <section className="mx-auto grid max-w-[1120px] items-center gap-12 px-6 py-16 md:py-24 lg:grid-cols-[1.05fr_1fr]">
           {/* entrada em cascata: o texto chega primeiro, o quadro de exemplo logo depois */}
-          <div className="flex flex-col gap-6 [&>*]:motion-safe:animate-in [&>*]:motion-safe:duration-700 [&>*]:motion-safe:fill-mode-backwards [&>*]:motion-safe:fade-in [&>*]:motion-safe:slide-in-from-bottom-2 [&>*:nth-child(2)]:delay-75 [&>*:nth-child(3)]:delay-150 [&>*:nth-child(4)]:delay-200 [&>*:nth-child(5)]:delay-300">
-            <Badge variant="outline" className="self-start">
-              Gratuito para times pequenos
-            </Badge>
+          <div className="flex flex-col gap-6 [&>*]:motion-safe:animate-in [&>*]:motion-safe:duration-700 [&>*]:motion-safe:fill-mode-backwards [&>*]:motion-safe:fade-in [&>*]:motion-safe:slide-in-from-bottom-2 [&>*:nth-child(2)]:delay-75 [&>*:nth-child(3)]:delay-150 [&>*:nth-child(4)]:delay-200">
             <h1 className="text-4xl leading-[1.1] font-semibold tracking-tight text-balance md:text-5xl">
               Projetos, sprints e documentos do time no mesmo fluxo.
             </h1>
@@ -108,7 +104,8 @@ export default function Home() {
               <DemoButton>Ver demonstração</DemoButton>
             </div>
             <p className="text-sm text-muted-foreground">
-              A demonstração abre um workspace de exemplo, só para leitura, sem cadastro.
+              Grátis para times pequenos. A demonstração abre um workspace de exemplo, só para leitura, sem
+              cadastro.
             </p>
           </div>
 
@@ -120,7 +117,8 @@ export default function Home() {
               Project Flow
               <span className="rounded border px-1.5 text-[11px] font-medium text-muted-foreground">PF</span>
             </div>
-            <div className="grid grid-cols-3 gap-2.5">
+            {/* no celular cabem duas colunas legíveis; a terceira fica para telas maiores */}
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 [&>*:nth-child(3)]:max-sm:hidden">
               {PREVIEW.map((col, ci) => (
                 <div key={col.name} className="flex flex-col gap-2 rounded-xl bg-muted p-2">
                   <span className="px-1 text-xs font-semibold">
@@ -154,12 +152,15 @@ export default function Home() {
             <p className="mb-8 text-muted-foreground">
               Sem integrações para montar e sem curva de aprendizado.
             </p>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {/* lista com fios entre os itens, não uma grade de cards iguais */}
+            <ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map((f) => (
-                <li key={f.title} className="flex flex-col gap-2 rounded-xl border bg-card p-5">
-                  <f.icon className="size-5 text-info-fg" aria-hidden="true" />
-                  <h3 className="font-semibold">{f.title}</h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">{f.text}</p>
+                <li key={f.title} className="flex gap-3 border-t border-border-strong py-6">
+                  <f.icon className="mt-0.5 size-5 shrink-0 text-info-fg" aria-hidden="true" />
+                  <div className="flex flex-col gap-1.5">
+                    <h3 className="font-semibold">{f.title}</h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">{f.text}</p>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -190,10 +191,7 @@ export default function Home() {
             </div>
             <div className="flex flex-wrap gap-3">
               <Button asChild size="lg">
-                <Link href="/auth/signup">
-                  <UsersRound aria-hidden="true" />
-                  Criar conta grátis
-                </Link>
+                <Link href="/auth/signup">Criar conta grátis</Link>
               </Button>
               <DemoButton>Ver demonstração</DemoButton>
             </div>

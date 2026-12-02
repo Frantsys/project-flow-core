@@ -22,7 +22,7 @@ export default function MyWorkPage() {
   return (
     <div className="min-h-svh bg-sidebar">
       <AppHeader current="/my-work" />
-      <main className="mx-auto flex max-w-[880px] flex-col gap-6 px-6 py-10">
+      <main className="mx-auto flex w-full max-w-[880px] flex-col gap-6 px-6 py-10">
         <div>
           <h1 className="mb-1 text-2xl font-semibold tracking-tight">Minhas tarefas</h1>
           <p className="text-sm text-muted-foreground">

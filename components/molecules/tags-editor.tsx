@@ -55,7 +55,7 @@ export function TagsEditor({
             list={listId}
             maxLength={30}
             placeholder={tags.length ? "Adicionar" : "Adicionar etiqueta"}
-            className="h-7 w-36 text-[13px]"
+            className="h-7 w-44 text-[13px]"
             disabled={disabled}
             onChange={(e) => setDraft(e.target.value.replace(",", ""))}
             onKeyDown={(e) => {

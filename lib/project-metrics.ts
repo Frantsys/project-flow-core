@@ -1,9 +1,12 @@
 import { priorityBadge } from "./labels";
+import { statusHex } from "./status-colors";
 import type { ProjectDetailsDTO, TaskPriority } from "@/server/db/types";
 
 export interface BarDatum {
   label: string;
   value: number;
+  /** Cor da barra (a da coluna do quadro, no gráfico por status); sem ela, a cor padrão do gráfico. */
+  color?: string;
 }
 
 const PRIORITIES: TaskPriority[] = ["URGENT", "HIGH", "MEDIUM", "LOW"];
@@ -24,6 +27,7 @@ export function projectMetrics(
   const byStatus: BarDatum[] = project.statuses.map((s) => ({
     label: s.name,
     value: project.tasks.filter((t) => t.statusId === s.id).length,
+    color: statusHex(s),
   }));
 
   const pointsDone = (sprintId: string) =>

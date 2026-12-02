@@ -121,20 +121,21 @@ export function DocTree({ workspace, projects, documents }: DocTreeProps) {
                   </span>
                 )}
               </div>
-              {roots.length === 0 ? (
-                <p className="px-2 text-[13px] text-muted-foreground">Nenhum documento ainda.</p>
-              ) : (
-                roots.map((doc) => (
-                  <DocNode
-                    key={doc.id}
-                    doc={doc}
-                    byParent={byParent}
-                    slug={workspace.slug}
-                    activeId={activeId}
-                    depth={0}
-                  />
-                ))
-              )}
+              {roots.length === 0
+                ? // projeto vazio: o cabeçalho com + e enviar já diz o que fazer; o aviso fica só no workspace
+                  !group.projectId && (
+                    <p className="px-2 text-[13px] text-muted-foreground">Nenhum documento ainda.</p>
+                  )
+                : roots.map((doc) => (
+                    <DocNode
+                      key={doc.id}
+                      doc={doc}
+                      byParent={byParent}
+                      slug={workspace.slug}
+                      activeId={activeId}
+                      depth={0}
+                    />
+                  ))}
             </div>
           );
         })

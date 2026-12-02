@@ -82,7 +82,7 @@ export function TaskFilterBar({
     <div className="flex flex-col gap-2">
       {projectId && <SavedViews projectId={projectId} views={views} />}
       <div className="flex flex-wrap items-center gap-2" role="search" aria-label="Filtrar tarefas">
-        <div className="relative min-w-36 flex-1 sm:w-60 sm:flex-none">
+        <div className="relative min-w-36 flex-1 sm:w-56 sm:flex-none">
           <Search
             aria-hidden="true"
             className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -115,7 +115,7 @@ export function TaskFilterBar({
         {/* no celular é um painel que abre e fecha; do sm para cima os filtros ficam na própria barra */}
         <div id={panelId} className={open ? "flex w-full flex-wrap gap-2 sm:contents" : "hidden sm:contents"}>
           <Select value={filters.assignee ?? ALL} onValueChange={(v) => set("assignee", v)}>
-            <SelectTrigger aria-label="Responsável" className="w-52">
+            <SelectTrigger aria-label="Responsável" className="w-48">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -130,7 +130,7 @@ export function TaskFilterBar({
             </SelectContent>
           </Select>
           <Select value={filters.priority ?? ALL} onValueChange={(v) => set("priority", v)}>
-            <SelectTrigger aria-label="Prioridade" className="w-40">
+            <SelectTrigger aria-label="Prioridade" className="w-36">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -157,7 +157,7 @@ export function TaskFilterBar({
           </Select>
           {(tags.length > 0 || filters.tag) && (
             <Select value={filters.tag ?? ALL} onValueChange={(v) => set("tag", v)}>
-              <SelectTrigger aria-label="Etiqueta" className="w-40">
+              <SelectTrigger aria-label="Etiqueta" className="w-36">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -188,7 +188,7 @@ export function TaskFilterBar({
         )}
         {grouping && (
           <Select value={groupBy ?? "none"} onValueChange={(v) => set("group", v === "none" ? null : v)}>
-            <SelectTrigger aria-label="Agrupar o quadro" className="w-48 sm:ml-auto">
+            <SelectTrigger aria-label="Agrupar o quadro" className="w-44 sm:ml-auto">
               <span className="text-muted-foreground">Agrupar:</span>
               <SelectValue />
             </SelectTrigger>
