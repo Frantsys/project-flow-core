@@ -25,7 +25,10 @@ export function LaneStrip({ id, label }: { id: string; label: string }) {
     <div
       ref={setNodeRef}
       aria-label={`${label}, recolhida`}
-      className={cn("min-h-16 w-11 shrink-0 self-stretch rounded-xl", isOver ? "bg-accent" : "bg-muted")}
+      className={cn(
+        "min-h-16 w-11 shrink-0 self-stretch border-t-2 border-foreground bg-muted/60",
+        isOver && "bg-primary/5 outline-2 outline-primary/40 outline-dashed"
+      )}
     />
   );
 }
@@ -51,9 +54,11 @@ export function Column({
       aria-labelledby={labelledBy}
       aria-label={label}
       className={cn(
-        "flex w-[260px] shrink-0 flex-col gap-2.5 rounded-xl bg-muted p-2.5 transition-colors",
+        // sem caixa: a coluna é um trecho da parede, marcado só pelo título sublinhado a caneta;
+        // ao receber uma nota, o trecho se acende com um contorno tracejado
+        "flex w-[264px] shrink-0 flex-col gap-2.5 rounded-sm p-1 transition-colors",
         compact ? "min-h-16" : "min-h-32",
-        isOver && "bg-accent"
+        isOver && "bg-primary/5 outline-2 outline-primary/40 outline-dashed"
       )}
     >
       {children}

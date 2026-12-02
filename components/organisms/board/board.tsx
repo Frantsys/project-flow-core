@@ -373,7 +373,8 @@ export function Board({
             href={`${taskHref}/${activeTask.code}`}
             now={nowDate}
             disabled={false}
-            className="cursor-grabbing shadow-lg ring-2 ring-ring/40"
+            // o gesto da parede: a nota descola, inclina e ganha sombra; com movimento reduzido, só a sombra
+            className="-rotate-[2.5deg] cursor-grabbing shadow-[6px_12px_20px_rgba(21,23,43,0.24)] motion-reduce:rotate-0"
           />
         )}
       </DragOverlay>
@@ -394,7 +395,11 @@ function SortableTaskCard(props: TaskCardProps) {
       // arrasta pelo card inteiro (mouse ou toque); Enter no título continua abrindo a tarefa
       onPointerDown={listeners?.onPointerDown as React.PointerEventHandler<HTMLDivElement> | undefined}
       // o card de verdade vai no DragOverlay; aqui fica só o lugar reservado
-      className={cn(isDragging && "opacity-40")}
+      // o lugar de onde a nota saiu fica marcado na parede, como o retângulo limpo de um post-it
+      className={cn(
+        isDragging &&
+          "bg-transparent opacity-60 outline-2 -outline-offset-2 outline-border-strong outline-dashed [&>*]:invisible"
+      )}
     />
   );
 }

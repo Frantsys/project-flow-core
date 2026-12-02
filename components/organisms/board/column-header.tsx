@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -94,7 +95,13 @@ export function ColumnHeader({
 
   return (
     <div className="flex flex-col gap-1 px-1">
-      <div className="flex items-center gap-2">
+      {/* o título da coluna sublinhado a caneta; acima do limite WIP, o traço fica vermelho */}
+      <div
+        className={cn(
+          "flex items-center gap-2 border-b-2 pb-1.5",
+          over ? "border-destructive" : "border-foreground"
+        )}
+      >
         <StatusDot status={status} />
         {renaming ? (
           <Input
@@ -114,7 +121,10 @@ export function ColumnHeader({
             className="h-7 min-w-0 flex-1 px-1.5 text-sm font-semibold"
           />
         ) : (
-          <h2 id={`col-${status.id}`} className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+          <h2
+            id={`col-${status.id}`}
+            className="flex min-w-0 items-center gap-2 font-heading text-[15px] font-bold"
+          >
             <span className="line-clamp-2 break-words" title={status.name}>
               {status.name}
             </span>

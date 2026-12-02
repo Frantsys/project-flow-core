@@ -24,7 +24,7 @@ export function CollapsedColumn({
     <section
       ref={dropRef}
       aria-label={`${status.name}, recolhida, ${tasksLabel(count)}`}
-      className={`flex min-h-64 w-11 shrink-0 flex-col items-center gap-2.5 rounded-xl py-2.5 transition-colors ${isOver ? "bg-accent" : "bg-muted"}`}
+      className={`flex min-h-64 w-11 shrink-0 flex-col items-center gap-2.5 border-t-2 border-foreground bg-muted/60 py-2.5 transition-colors ${isOver ? "bg-primary/5 outline-2 outline-primary/40 outline-dashed" : ""}`}
     >
       <Button
         variant="ghost"

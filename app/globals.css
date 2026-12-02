@@ -48,6 +48,7 @@
   --color-note-story: var(--note-story);
   --color-note-epic: var(--note-epic);
   --color-note-ink: var(--note-ink);
+  --color-note-done: var(--note-done);
   --color-type-bug: var(--type-bug);
   --color-type-story: var(--type-story);
   --color-type-epic: var(--type-epic);
@@ -121,6 +122,8 @@
   --note-story: #86d9f2;
   --note-epic: #b8ec6e;
   --note-ink: #15172b;
+  /* carimbo FEITO: verde-escuro fixo, legível em todas as notas nos dois temas */
+  --note-done: #0f5a2b;
   /* indicador pequeno do tipo (quadradinho ao lado do código): a cor da nota em tom de tinta */
   --type-task: #a87a00;
   --type-bug: #d0346a;
