@@ -1,0 +1,23 @@
+name: Bug
+description: Algo não funciona como deveria
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu
+      description: E o que você esperava que acontecesse.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      placeholder: "1. Abrir o quadro\n2. Arrastar a tarefa…"
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Navegador e dispositivo
+      placeholder: Chrome 140, Windows 11
