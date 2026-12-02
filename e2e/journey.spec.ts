@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { expectAccessible } from "./helpers";
 
 /**
  * Roteiro ponta a ponta do produto, no navegador, contra o build de produção (e2e/serve.mjs):
@@ -9,23 +9,6 @@ import { expect, test, type Page } from "@playwright/test";
 
 const stamp = Date.now();
 const user = { name: "Pessoa E2E", email: `e2e-${stamp}@teste.dev`, password: "senha-e2e-123" };
-
-/** Falhas sérias de acessibilidade na página atual (ignora avisos menores). */
-async function expectAccessible(page: Page, label: string) {
-  // no meio de uma entrada animada o texto ainda está transparente e o contraste sai errado:
-  // espera as animações com fim (o brilho infinito do esqueleto não conta)
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity)
-  );
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-  const serious = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-  expect(
-    serious.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`),
-    `acessibilidade em ${label}`
-  ).toEqual([]);
-}
 
 test("página inicial pública e acessível", async ({ page }) => {
   await page.goto("/");

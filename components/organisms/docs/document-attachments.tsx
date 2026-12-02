@@ -103,7 +103,8 @@ export function DocumentAttachments({
           id={inputId}
           type="file"
           multiple
-          className="sr-only"
+          // fora da árvore de acessibilidade: quem abre o seletor é o botão "Enviar arquivo"
+          hidden
           onChange={(e) => {
             const files = [...(e.target.files ?? [])];
             e.target.value = ""; // permite escolher o mesmo arquivo de novo
