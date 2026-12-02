@@ -12,7 +12,7 @@ import {
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-svh items-center justify-center bg-sidebar p-6">
+    <main className="flex min-h-svh items-center justify-center p-6">
       <Empty className="max-w-md border bg-background">
         <EmptyHeader>
           <EmptyMedia variant="icon">

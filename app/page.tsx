@@ -111,7 +111,7 @@ export default function Home() {
 
           <div
             aria-hidden="true"
-            className="rounded-2xl border bg-sidebar p-4 shadow-sm motion-safe:animate-in motion-safe:delay-200 motion-safe:duration-700 motion-safe:fill-mode-backwards motion-safe:zoom-in-95 motion-safe:fade-in"
+            className="rail rounded-2xl border bg-sidebar p-4 text-foreground shadow-sm motion-safe:animate-in motion-safe:delay-200 motion-safe:duration-700 motion-safe:fill-mode-backwards motion-safe:zoom-in-95 motion-safe:fade-in"
           >
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
               Project Flow
@@ -120,9 +120,9 @@ export default function Home() {
             {/* no celular cabem duas colunas legíveis; a terceira fica para telas maiores */}
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 [&>*:nth-child(3)]:max-sm:hidden">
               {PREVIEW.map((col, ci) => (
-                <div key={col.name} className="flex flex-col gap-2 rounded-xl bg-muted p-2">
+                <div key={col.name} className="flex flex-col gap-2 rounded-xl bg-muted p-2 text-note-ink">
                   <span className="px-1 text-xs font-semibold">
-                    {col.name} <span className="text-muted-foreground">{col.cards.length}</span>
+                    {col.name} <span className="opacity-60">{col.cards.length}</span>
                   </span>
                   {col.cards.map((c, i) => (
                     <div
@@ -131,9 +131,9 @@ export default function Home() {
                       style={{ animationDelay: `${450 + ci * 120 + i * 80}ms` }}
                       className="flex flex-col gap-1.5 rounded-lg border bg-card p-2 shadow-xs motion-safe:animate-in motion-safe:duration-500 motion-safe:fill-mode-backwards motion-safe:fade-in motion-safe:slide-in-from-bottom-1"
                     >
-                      <span className="font-mono text-[10px] text-text-secondary">{c.code}</span>
+                      <span className="font-mono text-[11px] opacity-70">{c.code}</span>
                       <span className="text-xs leading-snug font-medium">{c.title}</span>
-                      <span className="self-start rounded-sm bg-info-bg px-1 text-[10px] text-info-fg">
+                      <span className="self-start rounded-sm bg-info-bg px-1 text-[11px] text-info-fg">
                         {c.tag}
                       </span>
                     </div>
@@ -144,7 +144,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="recursos" className="border-t bg-sidebar">
+        <section aria-labelledby="recursos" className="border-t bg-card">
           <div className="mx-auto max-w-[1120px] px-6 py-16">
             <h2 id="recursos" className="mb-2 text-2xl font-semibold tracking-tight">
               Tudo que um time precisa para entregar
@@ -184,7 +184,7 @@ export default function Home() {
               </li>
             ))}
           </ol>
-          <div className="mt-12 flex flex-col items-start gap-4 rounded-2xl border bg-sidebar p-8 md:flex-row md:items-center md:justify-between">
+          <div className="mt-12 flex flex-col items-start gap-4 rounded-2xl border bg-card p-8 md:flex-row md:items-center md:justify-between">
             <div>
               <h2 className="mb-1 text-xl font-semibold tracking-tight">Comece em menos de um minuto</h2>
               <p className="text-muted-foreground">Crie a conta com e-mail, Google ou GitHub.</p>

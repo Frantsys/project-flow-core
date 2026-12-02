@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "components/atoms/markdown.tsx"
+        ],
+        "createdAt": "2026-12-02T02:42:43.793Z",
+        "reason": "assistant: src chega pelo spread {...props} do react-markdown (imagem anexada ao documento), não é img vazia"
+      }
+    ]
+  }
+}

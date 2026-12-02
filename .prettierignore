@@ -7,3 +7,6 @@ coverage
 
 # gerado pelo release-please a cada versão
 CHANGELOG.md
+
+# arquivos da ferramenta de design (gerados por ela)
+.impeccable

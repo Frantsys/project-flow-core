@@ -38,12 +38,12 @@ export function ProjectTabs({ base }: { base: string }) {
                   aria-current={active ? "page" : undefined}
                   transitionTypes={[current >= 0 && i < current ? "tab-back" : "tab-forward"]}
                   aria-label={v.label}
-                  className="relative isolate inline-flex h-full items-center gap-1.5 rounded-md px-1.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:text-foreground dark:text-muted-foreground [&_svg]:size-4 [&_svg]:shrink-0"
+                  className="relative isolate inline-flex h-full items-center gap-1.5 rounded-md px-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:text-foreground dark:text-muted-foreground [&_svg]:size-4 [&_svg]:shrink-0"
                 >
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-0 -z-10 rounded-md bg-background shadow-sm dark:border dark:border-input dark:bg-input/30"
+                      className="absolute inset-0 -z-10 rounded-md bg-card shadow-sm dark:border dark:border-input dark:bg-input/30"
                       style={{ viewTransitionName: "tab-active" }}
                     />
                   )}

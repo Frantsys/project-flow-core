@@ -19,21 +19,15 @@ export async function GET(_request: Request, { params }: RouteContext<"/icons/[s
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#171717",
+        // a parede azul-caneta com a nota amarela do logo no meio
+        background: "#1e2a78",
       }}
     >
-      <svg
-        width={px * 0.5}
-        height={px * 0.5}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="#fafafa"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <rect x="3" y="3" width="18" height="18" rx="2" />
-        <path d="M8 7v7M12 7v4M16 7v9" />
+      <svg width={px * 0.56} height={px * 0.56} viewBox="0 0 32 32">
+        <g transform="rotate(-6 16 16)">
+          <rect x="3" y="3" width="26" height="26" fill="#ffe45c" />
+          <path d="M10 10v12M16 10v7M22 10v9" stroke="#15172b" strokeWidth="2.8" strokeLinecap="round" />
+        </g>
       </svg>
     </div>,
     { width: px, height: px }

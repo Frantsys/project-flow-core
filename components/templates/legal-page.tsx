@@ -14,7 +14,7 @@ export function LegalPage({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-svh bg-sidebar">
+    <div className="min-h-svh">
       <header className="border-b bg-background">
         <div className="mx-auto flex h-14 max-w-[760px] items-center justify-between px-6">
           <Link href="/" aria-label="Página inicial">

@@ -25,7 +25,7 @@ export const metadata: Metadata = { title: "Workspaces" };
 
 export default function WorkspacesPage() {
   return (
-    <div className="min-h-svh bg-sidebar">
+    <div className="min-h-svh">
       <AppHeader current="/workspaces" />
       <main className="mx-auto flex w-full max-w-[880px] flex-col gap-6 px-6 py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">

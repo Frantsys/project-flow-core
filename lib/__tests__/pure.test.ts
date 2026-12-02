@@ -3,6 +3,7 @@ import { isVerifiedOAuthEmail } from "@/lib/oauth-email";
 import { suggestKey } from "@/lib/project-key";
 import { fileSize, initials, shortDate } from "@/lib/labels";
 import { checkEnv } from "@/lib/env";
+import { PERSON_COLORS, personColor } from "@/lib/person-color";
 import { describeHistory, timeAgo } from "@/lib/history-format";
 import type { HistoryEntryDTO } from "@/server/db/types";
 
@@ -140,5 +141,22 @@ describe("fileSize", () => {
     expect(fileSize(820)).toBe("820 B");
     expect(fileSize(12 * 1024)).toBe("12 KB");
     expect(fileSize(3.4 * 1024 * 1024)).toBe("3,4 MB");
+  });
+});
+
+describe("personColor", () => {
+  it("a mesma pessoa tem sempre a mesma cor, sem depender de maiúsculas", () => {
+    expect(personColor("Marina Souza")).toBe(personColor(" marina souza "));
+    expect(PERSON_COLORS).toContain(personColor("João Pereira"));
+    expect(personColor("?")).toBeNull();
+  });
+
+  it("todas as cores levam texto branco com contraste AA", () => {
+    const lum = (hex: string) => {
+      const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+      const l = c.map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * l[0]! + 0.7152 * l[1]! + 0.0722 * l[2]!;
+    };
+    for (const c of PERSON_COLORS) expect(1.05 / (lum(c) + 0.05)).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -157,7 +157,7 @@ function SprintSection({
 
   return (
     <Card className="gap-0 py-0">
-      <CardHeader className="border-b bg-sidebar py-3">
+      <CardHeader className="border-b bg-muted py-3">
         <CardTitle className="flex items-center gap-2.5 font-semibold">
           {sprint?.name ?? "Backlog"}
           {badge && <Badge variant={badge.variant}>{badge.label}</Badge>}

@@ -66,7 +66,7 @@ export function AccountSettings({ account }: { account: AccountDTO }) {
           para mandar alguém para /account#senha) */}
       <nav
         aria-label="Seções da conta"
-        className="sticky top-0 z-10 -mx-2 -mt-2 bg-sidebar/95 px-2 py-2 backdrop-blur supports-backdrop-filter:bg-sidebar/80"
+        className="sticky top-0 z-10 -mx-2 -mt-2 bg-background/95 px-2 py-2 backdrop-blur supports-backdrop-filter:bg-background/80"
       >
         {/* mesmo desenho das abas de Configurações (TabsList), para não parecer uma fileira de botões */}
         <ul className="flex w-fit max-w-full [scrollbar-width:none] gap-0.5 overflow-x-auto rounded-lg bg-muted p-[3px]">

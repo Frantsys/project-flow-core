@@ -66,7 +66,8 @@ export function AppSidebar({ user, workspace, workspaces }: AppSidebarProps) {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton size="lg" className="gap-2.5">
-              <span className="inline-flex size-8 items-center justify-center rounded-lg bg-primary text-xs font-semibold text-primary-foreground">
+              {/* o workspace é uma nota amarela presa no alto do trilho */}
+              <span className="inline-flex size-8 -rotate-3 items-center justify-center bg-sidebar-primary font-heading text-xs font-bold text-sidebar-primary-foreground">
                 {initials(workspace.name)}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
@@ -149,7 +150,10 @@ export function AppSidebar({ user, workspace, workspaces }: AppSidebarProps) {
                   <SidebarMenuButton asChild isActive={active} className={PILL_BUTTON}>
                     <Link href={href} transitionTypes={NAV} aria-current={active ? "page" : undefined}>
                       {active && <ActivePill />}
-                      <Badge variant="outline" className="h-5 px-1.5 text-[11px]">
+                      <Badge
+                        variant="outline"
+                        className="h-5 px-1.5 text-[11px] group-data-active/menu-button:border-note-ink/40 group-data-active/menu-button:bg-transparent group-data-active/menu-button:text-note-ink"
+                      >
                         {project.key}
                       </Badge>
                       <span className="truncate">{project.name}</span>
@@ -171,13 +175,15 @@ export function AppSidebar({ user, workspace, workspaces }: AppSidebarProps) {
 
 // o fundo do item ativo é uma peça à parte, que desliza entre os itens na troca de tela
 // (globals.css, nav-active); o texto fica no lugar
-const PILL_BUTTON = "relative isolate data-active:bg-transparent";
+// ativo: tinta sobre a nota amarela (ActivePill); o hover fica no azul do trilho
+const PILL_BUTTON =
+  "relative isolate data-active:bg-transparent data-active:text-sidebar-primary-foreground data-active:hover:text-sidebar-primary-foreground";
 
 function ActivePill() {
   return (
     <span
       aria-hidden="true"
-      className="absolute inset-0 -z-10 rounded-md bg-sidebar-accent"
+      className="absolute inset-0 -z-10 rounded-sm bg-sidebar-primary"
       style={{ viewTransitionName: "nav-active" }}
     />
   );

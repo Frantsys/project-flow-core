@@ -118,15 +118,24 @@ export function useScrollSync(
     const resize = new ResizeObserver(reset);
     resize.observe(ta);
     resize.observe(preview);
-    // imagens carregando mudam a altura da visualização
+    // a visualização em Markdown chega depois (import dinâmico) dentro de um painel de altura fixa:
+    // o tamanho do painel não muda, então quem avisa que o conteúdo mudou é este observador
+    const mutations = new MutationObserver(reset);
+    mutations.observe(preview, { childList: true, subtree: true });
+    // imagens e fontes carregando mudam a altura do texto sem mudar o tamanho dos painéis
     preview.addEventListener("load", reset, true);
+    document.fonts?.addEventListener("loadingdone", reset);
+    // ao ligar (entrar no modo dividido, texto novo), alinha a visualização a onde o texto já está
+    onEditor();
 
     return () => {
       cancelAnimationFrame(frame);
       ta.removeEventListener("scroll", onEditor);
       preview.removeEventListener("scroll", onPreview);
       preview.removeEventListener("load", reset, true);
+      document.fonts?.removeEventListener("loadingdone", reset);
       resize.disconnect();
+      mutations.disconnect();
     };
   }, [getEditor, preview, content]);
 }

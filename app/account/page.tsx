@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Minha conta" };
 
 export default function AccountPage() {
   return (
-    <div className="min-h-svh bg-sidebar">
+    <div className="min-h-svh">
       <AppHeader />
       <main className="mx-auto flex w-full max-w-[880px] flex-col gap-6 px-6 py-10">
         <div>

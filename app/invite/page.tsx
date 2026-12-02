@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Convite", referrer: "no-referrer" };
 
 export default function InvitePage({ searchParams }: PageProps<"/invite">) {
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-8 bg-sidebar p-6">
+    <div className="flex min-h-svh flex-col items-center justify-center gap-8 p-6">
       <Logo />
       <main className="w-full max-w-[420px]">
         <Suspense fallback={<Skeleton className="h-48 rounded-xl" />}>

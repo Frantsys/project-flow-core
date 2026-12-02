@@ -45,3 +45,10 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /blob-report/
+
+# ferramenta de design: esboços, capturas e cache são locais; brief e config vão para o repositório
+/.impeccable/mocks/
+/.impeccable/review/
+/.impeccable/build/
+/.impeccable/hook.cache.json
+/.impeccable/config.local.json
