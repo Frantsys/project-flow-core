@@ -1,6 +1,7 @@
 # Project Flow
 
 [![CI](https://github.com/Frantsys/project-flow-core/actions/workflows/ci.yml/badge.svg)](https://github.com/Frantsys/project-flow-core/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Frantsys/project-flow-core/actions/workflows/codeql.yml/badge.svg)](https://github.com/Frantsys/project-flow-core/actions/workflows/codeql.yml)
 [![Deploy na Vercel](https://img.shields.io/badge/deploy-vercel-000?logo=vercel)](https://project-flow-core.vercel.app)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs)
 ![MongoDB Atlas](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)
@@ -197,6 +198,7 @@ repositório).
 | -------------------------- | ----------------------------------------------------------------- |
 | `npm run dev`              | servidor de desenvolvimento                                       |
 | `npm test`                 | testes (Vitest + MongoDB em memória)                              |
+| `npm run test:coverage`    | testes com cobertura e piso mínimo (o mesmo do CI)                |
 | `npm run test:e2e`         | ponta a ponta no navegador (Playwright + axe), depois do build    |
 | `npm run typecheck`        | gera os tipos das rotas e roda o TypeScript                       |
 | `npm run lint`             | ESLint                                                            |
@@ -208,8 +210,10 @@ repositório).
 | `npm run build`            | build de produção                                                 |
 
 Os commits seguem Conventional Commits (`feat(frontend): …`), conferidos pelo commitlint. O pre-commit
-roda ESLint e Prettier nos arquivos alterados. A CI do GitHub Actions roda tipos, lint, formatação,
-testes e build em todo push e pull request.
+roda ESLint e Prettier nos arquivos alterados. A CI do GitHub Actions roda, em paralelo, tipos, lint,
+formatação e `npm audit`; testes com piso de cobertura; e build com ponta a ponta. O CodeQL analisa o
+código, o Dependabot abre PRs de atualização e o release-please gera o `CHANGELOG.md` e as versões.
+Uma limpeza diária (Vercel Cron, `/api/cron/cleanup`) apaga anexos que ficaram sem documento.
 
 ## Documentação
 
@@ -217,3 +221,4 @@ testes e build em todo push e pull request.
 - [Roadmap de evolução](docs/roadmap.md)
 - [Decisões de arquitetura (ADRs)](docs/adrs)
 - [Modelo entidade-relacionamento](docs/modelos-er/modelo-er.pdf)
+- [Como contribuir](CONTRIBUTING.md) · [Política de segurança](SECURITY.md)

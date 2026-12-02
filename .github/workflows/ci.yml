@@ -9,26 +9,22 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
+# três jobs em paralelo: o mais lento (build + ponta a ponta) não espera tipos e lint
 jobs:
-  check:
-    name: Tipos, lint, testes, build e ponta a ponta
+  quality:
+    name: Tipos, lint, formatação e dependências
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-
       - run: npm ci
-
-      # binário do MongoDB usado pelos testes (mongodb-memory-server): baixado uma vez e reaproveitado
-      - uses: actions/cache@v6
-        with:
-          path: ~/.cache/mongodb-binaries
-          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - name: Tipos
         run: npm run typecheck
@@ -39,8 +35,58 @@ jobs:
       - name: Formatação
         run: npm run format:check
 
+      # só o que vai para produção; ferramentas de desenvolvimento ficam com o Dependabot
+      - name: Vulnerabilidades
+        run: npm audit --omit=dev --audit-level=high
+
+  test:
+    name: Testes e cobertura
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      # binário do MongoDB usado pelos testes (mongodb-memory-server): baixado uma vez e reaproveitado
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      # falha se a cobertura cair abaixo do piso de vitest.config.mts
       - name: Testes
-        run: npm test
+        run: npm run test:coverage
+
+      - name: Resumo da cobertura
+        if: always()
+        run: |
+          node -e '
+            const t = require("./coverage/coverage-summary.json").total;
+            const row = (k) => `| ${k} | ${t[k].pct}% | ${t[k].covered}/${t[k].total} |`;
+            console.log(["### Cobertura (server/ e lib/)", "", "| | % | |", "|---|---|---|",
+              ...["statements", "branches", "functions", "lines"].map(row)].join("\n"));
+          ' >> "$GITHUB_STEP_SUMMARY"
+
+  e2e:
+    name: Build e ponta a ponta
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - name: Build
         run: npm run build
