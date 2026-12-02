@@ -37,5 +37,5 @@ arquivos, e o banco principal é o MongoDB Atlas (ADR 002).
 - Negativas
   - Os arquivos ocupam o armazenamento do Atlas (o M0 tem 512 MB). Se isso pesar, trocar por um
     object storage (Vercel Blob, S3), mantendo a mesma interface do `attachment.service`.
-  - Quando a lixeira expira (TTL de 30 dias), os anexos do documento ficam órfãos no GridFS. Falta
-    uma limpeza periódica.
+  - Quando a lixeira expira (TTL de 30 dias), os anexos do documento ficam órfãos no GridFS até a
+    limpeza diária (`/api/cron/cleanup`, Vercel Cron com `CRON_SECRET`) apagá-los.

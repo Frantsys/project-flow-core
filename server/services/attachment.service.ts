@@ -3,7 +3,7 @@ import { Readable } from "node:stream";
 import { Types } from "mongoose";
 import type { z } from "zod";
 import dbConnect from "@/lib/db";
-import { DocumentModel, User, Workspace } from "../db/models";
+import { DocumentModel, TrashItem, User, Workspace } from "../db/models";
 import type { AttachmentDTO } from "../db/types";
 import { fail } from "../lib/errors";
 import { attachmentsBucket, type AttachmentMeta } from "../lib/gridfs";
@@ -128,6 +128,33 @@ export async function openAttachment(userId: string, documentId: string, attachm
     size: file.length,
     stream: bucket.openDownloadStream(file._id),
   };
+}
+
+/**
+ * Apaga anexos cujo documento não existe mais nem está na lixeira (o TTL da lixeira apaga o item,
+ * não os arquivos). Os enviados na última hora ficam, para não correr com um envio em andamento.
+ */
+export async function purgeOrphanAttachments(now = new Date()) {
+  await dbConnect();
+  const bucket = await attachmentsBucket();
+  const files = await bucket
+    .find({ uploadDate: { $lt: new Date(now.getTime() - 3_600_000) } })
+    .project({ _id: 1, "metadata.documentId": 1 })
+    .toArray();
+  if (files.length === 0) return 0;
+
+  const docIds = [...new Set(files.map((f) => String(f.metadata.documentId)))].map(
+    (id) => new Types.ObjectId(id)
+  );
+  const [alive, trashed] = await Promise.all([
+    DocumentModel.find({ _id: { $in: docIds } }).distinct("_id"),
+    TrashItem.distinct("items._id", { kind: "DOCUMENT", "items._id": { $in: docIds } }),
+  ]);
+  const keep = new Set([...alive, ...trashed].map(String));
+
+  const orphans = files.filter((f) => !keep.has(String(f.metadata.documentId)));
+  for (const f of orphans) await bucket.delete(f._id);
+  return orphans.length;
 }
 
 /** Apaga os anexos de documentos que deixaram de existir (exclusão de projeto ou workspace). */

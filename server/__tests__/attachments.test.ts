@@ -8,7 +8,9 @@ import {
 import { restoreTrashItemAction } from "@/server/actions/trash.actions";
 import { deleteWorkspaceAction } from "@/server/actions/workspace.actions";
 import { getDocument } from "@/server/services/document.service";
-import { openAttachment } from "@/server/services/attachment.service";
+import { openAttachment, purgeOrphanAttachments } from "@/server/services/attachment.service";
+import { TrashItem } from "@/server/db/models";
+import { GET as cronGET } from "@/app/api/cron/cleanup/route";
 import { attachmentsBucket } from "@/server/lib/gridfs";
 import { GET } from "@/app/api/documents/[docId]/attachments/[attachmentId]/route";
 import { actAs, createUser, createWorkspace, expectFail, expectOk } from "../../test/helpers";
@@ -107,6 +109,40 @@ describe("anexos de documentos", () => {
     expectOk(await restoreTrashItemAction({ trashId }));
     const doc = await getDocument(ws.slug, documentId, ana.id);
     expect(doc?.attachments).toHaveLength(1);
+  });
+
+  it("limpeza apaga só anexos sem documento nem item na lixeira", async () => {
+    const { ws } = await setup();
+    const upload = async (title: string) => {
+      const { id } = expectOk(await createDocumentAction({ workspaceId: ws.id, title }));
+      expectOk(await uploadAttachmentAction({ documentId: id, file: file(`${title}.txt`, title) }));
+      return id;
+    };
+    await upload("vivo");
+    const naLixeira = await upload("lixeira");
+    const { trashId } = expectOk(await deleteDocumentAction({ documentId: naLixeira }));
+    const orfao = await upload("orfao");
+    expectOk(await deleteDocumentAction({ documentId: orfao }));
+    await TrashItem.deleteMany({ _id: { $ne: trashId } }); // o TTL da lixeira venceu só para o órfão
+
+    // enviados agora: dentro da folga de uma hora, nada sai
+    expect(await purgeOrphanAttachments()).toBe(0);
+    expect(await purgeOrphanAttachments(new Date(Date.now() + 2 * 3_600_000))).toBe(1);
+    const left = (await (await attachmentsBucket()).find({}).toArray()).map((f) => f.filename).sort();
+    expect(left).toEqual(["lixeira.txt", "vivo.txt"]);
+  });
+
+  it("rota do cron exige o segredo", async () => {
+    process.env.CRON_SECRET = "s3cret";
+    const call = (auth?: string) =>
+      cronGET(new Request("http://t/api/cron/cleanup", { headers: auth ? { authorization: auth } : {} }));
+    expect((await call()).status).toBe(401);
+    expect((await call("Bearer errado")).status).toBe(401);
+    const ok = await call("Bearer s3cret");
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toEqual({ attachments: 0 });
+    delete process.env.CRON_SECRET;
+    expect((await call("Bearer undefined")).status).toBe(401);
   });
 
   it("excluir o workspace apaga os anexos", async () => {
