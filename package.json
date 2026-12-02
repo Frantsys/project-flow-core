@@ -17,7 +17,8 @@
     "migrate:statuses": "tsx --env-file=.env.local scripts/migrate-statuses.ts",
     "migrate:ranks": "tsx --env-file=.env.local scripts/migrate-ranks.ts",
     "migrate:comments": "tsx --env-file=.env.local scripts/migrate-comments.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -64,6 +65,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^5.1.2",
     "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",

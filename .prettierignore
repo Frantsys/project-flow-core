@@ -3,3 +3,4 @@ components/ui
 package-lock.json
 .next
 docs/modelos-er
+coverage
