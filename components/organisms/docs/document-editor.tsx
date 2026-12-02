@@ -176,7 +176,7 @@ export function DocumentEditor({ doc, workspace, ancestors, childCount }: Docume
                 workspaceSlug={workspace.slug}
                 parentId={doc.id}
                 variant="ghost"
-                className="h-8 w-full justify-start px-1.5 font-normal"
+                className="h-7 w-full justify-start px-1.5 font-normal"
               >
                 <FilePlus aria-hidden="true" />
                 Novo subdocumento
