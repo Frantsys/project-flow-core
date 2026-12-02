@@ -40,14 +40,10 @@ export function initials(name: string) {
 
 const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
-/** "26 nov" em cards; "hoje" para o dia atual. */
+/** "26 nov" em cards; "hoje" para o dia atual no Brasil (depois das 21h o UTC já virou o dia). */
 export function shortDate(iso: string, now = new Date()) {
   const d = new Date(iso);
-  const sameDay =
-    d.getUTCFullYear() === now.getUTCFullYear() &&
-    d.getUTCMonth() === now.getUTCMonth() &&
-    d.getUTCDate() === now.getUTCDate();
-  return sameDay ? "hoje" : `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+  return iso.slice(0, 10) === todayInBrazil(now) ? "hoje" : `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
 }
 
 /** "12/03/2026" */
@@ -55,8 +51,8 @@ export function shortDate(iso: string, now = new Date()) {
 export const pointsLabel = (n: number) => `${n} ${n === 1 ? "pt" : "pts"}`;
 
 /** Data de hoje no Brasil, "AAAA-MM-DD" (o prazo das tarefas é guardado assim, sem fuso). */
-export const todayInBrazil = () =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+export const todayInBrazil = (now = new Date()) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(now);
 
 export function fullDate(iso: string) {
   return new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC" }).format(new Date(iso));

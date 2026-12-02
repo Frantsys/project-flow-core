@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { GripVertical, UserRound } from "lucide-react";
-import { pointsLabel, shortDate } from "@/lib/labels";
+import { pointsLabel, shortDate, todayInBrazil } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import type { StatusDTO, TaskDTO } from "@/server/db/types";
 import { Badge } from "@/components/ui/badge";
@@ -32,7 +32,7 @@ export function TaskCard({
   ...rest
 }: TaskCardProps & Omit<React.ComponentProps<typeof Card>, "children">) {
   const due = task.dueDate ? shortDate(task.dueDate, now) : null;
-  const overdue = task.dueDate ? new Date(task.dueDate) < now : false;
+  const overdue = task.dueDate ? task.dueDate.slice(0, 10) < todayInBrazil(now) : false;
 
   return (
     <Card

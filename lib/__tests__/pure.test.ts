@@ -62,6 +62,11 @@ describe("shortDate", () => {
     expect(shortDate("2026-11-25T00:00:00Z", now)).toBe("hoje");
     expect(shortDate("2026-12-03T00:00:00Z", now)).toBe("3 dez");
   });
+  it("usa o dia do Brasil: 22h de 1º/12 em Brasília já é 2/12 em UTC", () => {
+    const night = new Date("2026-12-02T01:00:00Z");
+    expect(shortDate("2026-12-01T00:00:00Z", night)).toBe("hoje");
+    expect(shortDate("2026-12-02T00:00:00Z", night)).toBe("2 dez");
+  });
 });
 
 describe("describeHistory", () => {
