@@ -1,5 +1,6 @@
 import "server-only";
 import { getServerSession } from "next-auth";
+import { connection } from "next/server";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import type { ActionResult } from "@/types";
@@ -9,6 +10,7 @@ import { logError } from "./log";
 
 /** Único ponto que lê a sessão nas actions (substituído por um mock nos testes). */
 export async function getSessionUser(): Promise<{ id: string; demo: boolean } | null> {
+  await connection(); // mesmo motivo de requireUser (lib/session.ts): marca a leitura como da requisição
   const session = await getServerSession(authOptions);
   return session?.user?.id ? { id: session.user.id, demo: !!session.user.demo } : null;
 }

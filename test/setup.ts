@@ -9,6 +9,8 @@ process.env.NEXTAUTH_SECRET = "test-secret";
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/server")>()),
   after: (fn: () => unknown) => (typeof fn === "function" ? fn() : fn),
+  // fora de uma requisição o connection() do Next também falha: nos testes não há o que esperar
+  connection: async () => {},
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn(), updateTag: vi.fn() }));

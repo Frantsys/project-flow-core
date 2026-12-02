@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { authOptions } from "./auth";
 import { getWorkspaceBySlug } from "@/server/services/workspace.service";
 import { getWorkspaceDocuments } from "@/server/services/document.service";
@@ -21,6 +22,9 @@ export interface CurrentUser {
  * Lê cookies: deve ser chamada dentro de um <Suspense> (Cache Components).
  */
 export const requireUser = cache(async (): Promise<CurrentUser> => {
+  // o NextAuth v4 gera bytes aleatórios antes de ler os cookies: sem isto o Next tenta pré-renderizar
+  // e acusa "unstable value randomBytes" (Cache Components)
+  await connection();
   const session = await getServerSession(authOptions);
   // o proxy já manda quem não tem cookie para o login; aqui chega quem tem cookie de uma sessão encerrada
   if (!session?.user?.id) redirect("/auth/login?error=SessionRevoked");
