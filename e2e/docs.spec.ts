@@ -160,3 +160,60 @@ test("visualização com sumário, checklist marcável e duplo clique para edita
     expect(selected).toBe("Usar");
   });
 });
+
+test.describe("modo dividido", () => {
+  // o modo dividido só aparece com a área do documento larga
+  test.use({ viewport: { width: 1600, height: 900 } });
+
+  test("rolar o texto leva a visualização ao mesmo trecho, e o contrário também", async ({ page }) => {
+    await signUp(page, "Pessoa Dividido");
+    await createWorkspace(page, "Dividido E2E");
+    await createDocument(page, "Manual");
+    const sections = Array.from(
+      { length: 40 },
+      (_, i) =>
+        `## Seção ${i + 1}\n\n${"Texto de exemplo para ocupar espaço na página. ".repeat(i % 3 ? 2 : 8)}`
+    ).join("\n\n");
+    const content = page.locator("#doc-content");
+    await content.fill(sections);
+    await page.getByRole("tab", { name: "Dividido" }).click();
+    const preview = page.getByLabel("Visualização");
+    // espera os dois painéis montados e com o que rolar
+    await expect(preview.locator("#secao-40")).toBeAttached();
+    await expect
+      .poll(() => content.evaluate((el: HTMLTextAreaElement) => el.scrollHeight - el.clientHeight))
+      .toBeGreaterThan(1000);
+
+    /** Distância do título até o topo do painel, em fração da altura visível (0 = no topo). */
+    const headingPosition = (n: number) =>
+      preview.evaluate((el, id) => {
+        const h = el.querySelector(`#${id}`)!.getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        return (h.top - box.top) / box.height;
+      }, `secao-${n}`);
+
+    await test.step("texto → visualização", async () => {
+      // rola o texto até perto da linha da Seção 30 (proporcional: as seções têm tamanhos parecidos)
+      await content.evaluate((el: HTMLTextAreaElement) => {
+        const pos = el.value.indexOf("## Seção 30");
+        el.scrollTop = (el.scrollHeight * pos) / el.value.length;
+      });
+      await expect.poll(() => headingPosition(30)).toBeGreaterThan(-0.35);
+      await expect.poll(() => headingPosition(30)).toBeLessThan(0.35);
+    });
+
+    await test.step("visualização → texto", async () => {
+      await preview.evaluate((el) => {
+        const h = el.querySelector<HTMLElement>("#secao-8")!;
+        el.scrollTop += h.getBoundingClientRect().top - el.getBoundingClientRect().top;
+      });
+      const ratio = () =>
+        content.evaluate((el: HTMLTextAreaElement) => {
+          const expected = (el.scrollHeight * el.value.indexOf("## Seção 8")) / el.value.length;
+          return (el.scrollTop - expected) / el.clientHeight;
+        });
+      await expect.poll(ratio).toBeGreaterThan(-0.35);
+      await expect.poll(ratio).toBeLessThan(0.35);
+    });
+  });
+});

@@ -43,6 +43,7 @@ import { DeleteDocumentDialog } from "@/components/organisms/docs/delete-documen
 import { MarkdownEditor, type MarkdownEditorHandle } from "@/components/organisms/docs/markdown-editor";
 import { outline, textStats, toggleTaskAt } from "@/lib/markdown-edit";
 import { cn } from "@/lib/utils";
+import { useScrollSync } from "@/hooks/use-scroll-sync";
 import type { DocumentDTO } from "@/server/db/types";
 
 // react-markdown + remark-gfm só baixam quando há texto para mostrar
@@ -72,6 +73,7 @@ export function DocumentEditor({ doc, workspace, ancestors, childCount }: Docume
   // documento com texto abre para leitura; vazio abre para escrever
   const [mode, setMode] = useState<Mode>(doc.content.trim() ? "preview" : "write");
   const editor = useRef<MarkdownEditorHandle>(null);
+  const [splitPreview, setSplitPreview] = useState<HTMLDivElement | null>(null);
   const stats = textStats(content);
   // versão que outra pessoa salvou enquanto esta estava aberta
   const [conflict, setConflict] = useState<{ title: string; content: string; updatedAt: string } | null>(
@@ -125,6 +127,8 @@ export function DocumentEditor({ doc, workspace, ancestors, childCount }: Docume
   }
 
   const toc = outline(content);
+
+  useScrollSync(() => editor.current?.element(), splitPreview, content);
 
   // Ctrl+S / Cmd+S salva; e o navegador avisa se a pessoa fechar com alterações pendentes
   useEffect(() => {
@@ -262,6 +266,7 @@ export function DocumentEditor({ doc, workspace, ancestors, childCount }: Docume
               className="flex-1"
             />
           </TabsContent>
+          {/* altura fixa nos dois lados: cada um rola por dentro, e a rolagem anda junto (useScrollSync) */}
           <TabsContent value="split" className="grid gap-6 @4xl:grid-cols-2">
             <MarkdownEditor
               ref={editor}
@@ -269,9 +274,14 @@ export function DocumentEditor({ doc, workspace, ancestors, childCount }: Docume
               onChange={setContent}
               documentId={doc.id}
               attachmentCount={doc.attachments.length}
-              className="min-w-0"
+              className="h-[70svh] min-w-0 [&_textarea]:field-sizing-fixed [&_textarea]:min-h-0"
             />
-            <div className="min-h-[60svh] min-w-0 border-l pl-6" aria-label="Visualização">
+            <div
+              ref={setSplitPreview}
+              className="h-[70svh] min-w-0 overflow-y-auto overscroll-contain border-l pr-2 pl-6"
+              aria-label="Visualização"
+              tabIndex={0}
+            >
               {content.trim() ? (
                 <Markdown onToggleTask={toggleTask} onEditAt={editAt}>
                   {content}

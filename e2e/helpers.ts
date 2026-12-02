@@ -18,8 +18,17 @@ export async function expectAccessible(page: Page, label: string) {
   ).toEqual([]);
 }
 
+let ip = 0;
+/**
+ * Um IP de teste por pessoa (o servidor lê x-forwarded-for): o limite de 5 cadastros por hora por
+ * IP continua valendo, e a suíte inteira não esbarra nele.
+ */
+export const ownIp = (page: Page) =>
+  page.setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.${(++ip % 250) + 1}` });
+
 /** Pessoa nova, cadastrada pela tela de cadastro (cai em /workspaces já logada). */
 export async function signUp(page: Page, name: string) {
+  await ownIp(page);
   const user = {
     name,
     email: `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@teste.dev`,

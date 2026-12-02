@@ -24,6 +24,8 @@ export interface MarkdownEditorHandle {
   insert: (markdown: string) => void;
   /** Põe o cursor em `pos` (selecionando `length` caracteres) e rola o texto até lá. */
   focusAt: (pos: number, length?: number) => void;
+  /** O textarea, para a rolagem sincronizada do modo dividido. */
+  element: () => HTMLTextAreaElement | null;
 }
 
 /**
@@ -76,6 +78,7 @@ export function MarkdownEditor({
   }
 
   useImperativeHandle(ref, () => ({
+    element: () => area.current,
     focusAt: (pos, length = 0) => {
       const ta = area.current;
       if (!ta) return;
@@ -171,7 +174,7 @@ export function MarkdownEditor({
           void uploadAndInsert(files);
         }}
       />
-      <div className="relative flex flex-1 flex-col">
+      <div className="relative flex min-h-0 flex-1 flex-col">
         <label htmlFor="doc-content" className="sr-only">
           Conteúdo
         </label>

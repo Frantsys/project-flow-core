@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectAccessible } from "./helpers";
+import { expectAccessible, ownIp } from "./helpers";
 
 /**
  * Roteiro ponta a ponta do produto, no navegador, contra o build de produção (e2e/serve.mjs):
@@ -32,6 +32,7 @@ test("senha errada mostra a mensagem certa", async ({ page }) => {
 });
 
 test("roteiro completo de um time novo", async ({ page }) => {
+  await ownIp(page);
   await test.step("cadastro", async () => {
     await page.goto("/auth/signup");
     await page.getByLabel("Nome", { exact: true }).fill(user.name);
