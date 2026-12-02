@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.1.0](https://github.com/Frantsys/project-flow-core/compare/v1.0.0...v1.1.0) (2026-12-02)
+
+
+### Features
+
+* **board:** tarefas como notas da parede da retro ([91557f9](https://github.com/Frantsys/project-flow-core/commit/91557f9699cdade793afd4f078b0d3b6a9fd9fc9))
+* **docs:** enviar arquivos como documentos do workspace ou do projeto, com pré-visualização ([3880be3](https://github.com/Frantsys/project-flow-core/commit/3880be3beb96ce3539253aa6c41f84fcf468ea33))
+* **docs:** rolagem sincronizada entre texto e visualização no modo dividido ([89d3b5d](https://github.com/Frantsys/project-flow-core/commit/89d3b5d68bc7b912c6da558312a9c648bdac3002))
+* **docs:** visualização com sumário, checklist marcável e duplo clique para editar ([d45e066](https://github.com/Frantsys/project-flow-core/commit/d45e066128995212b1b7d463781ac2721a595efb))
+* **ui:** base da parede da retro (cores, fontes, trilho, logo) ([73781e4](https://github.com/Frantsys/project-flow-core/commit/73781e40f5d50b9cf804ce50210a24bfa896faf7))
+* **ui:** cabeçalho global e topo do celular no azul do trilho ([536be4a](https://github.com/Frantsys/project-flow-core/commit/536be4acecf6525d93fdeb75074bfea96cc7c0fc))
+* **ui:** lista, backlog, calendário, relatórios e tarefa na parede ([d1c69d1](https://github.com/Frantsys/project-flow-core/commit/d1c69d11b5d5fdbae8a2d1e6913415e3f65c8093))
+* **ui:** página inicial, login, 404 e páginas legais na parede ([258c185](https://github.com/Frantsys/project-flow-core/commit/258c185980f97c9cc9797e2a4da63d90d5dc94cb))
+* **ui:** páginas do workspace e globais na parede da retro ([09e25e8](https://github.com/Frantsys/project-flow-core/commit/09e25e8472b1f9f21ddbd29aee43be9ea53adffa))
+* **ui:** revisão final da parede e DESIGN.md ([c25e575](https://github.com/Frantsys/project-flow-core/commit/c25e5758128d0cd96a3cc15a7fd580798ad85bbd))
+
+
+### Bug Fixes
+
+* **auth:** ler a sessão só durante a requisição, sem aviso de randomBytes ([05cd965](https://github.com/Frantsys/project-flow-core/commit/05cd9652a762422c4b0f9149014aa85345d19585))
+* **auth:** login certo aparecia como senha incorreta com ?error= antigo na url ([498a440](https://github.com/Frantsys/project-flow-core/commit/498a440ba7afd06b960d9f922ad5650f83371214))
+* **ui:** menus crescem até caber os itens em vez de ficar na largura do botão ([a313ca5](https://github.com/Frantsys/project-flow-core/commit/a313ca5a69e2aa7e8f457c082bc6df116d16f689))
+
 ## 1.0.0 (2026-12-02)
 
 
