@@ -6,7 +6,10 @@ import {
   insertInline,
   link,
   prefixLines,
+  outline,
+  slugify,
   textStats,
+  toggleTaskAt,
   wrap,
   type Change,
   type Selection,
@@ -123,5 +126,32 @@ describe("textStats", () => {
     expect(textStats("")).toEqual({ words: 0, minutes: 1 });
     expect(textStats("um  dois\ntrês")).toEqual({ words: 3, minutes: 1 });
     expect(textStats(Array(1000).fill("a").join(" ")).minutes).toBe(5);
+  });
+});
+
+describe("toggleTaskAt", () => {
+  it("marca e desmarca o item pela posição dele, inclusive numerado e aninhado", () => {
+    const v = "- [ ] a\n  - [x] b\n1. [ ] c";
+    expect(toggleTaskAt(v, 0)).toBe("- [x] a\n  - [x] b\n1. [ ] c");
+    expect(toggleTaskAt(v, v.indexOf("- [x]"))).toBe("- [ ] a\n  - [ ] b\n1. [ ] c");
+    expect(toggleTaskAt(v, v.indexOf("1."))).toBe("- [ ] a\n  - [x] b\n1. [x] c");
+  });
+  it("fora de checklist não mexe", () => {
+    expect(toggleTaskAt("- item\ntexto [ ]", 0)).toBeNull();
+  });
+});
+
+describe("outline", () => {
+  it("lista # a ###, limpa a marcação e repete a âncora como o texto renderizado", () => {
+    const v = "# Visão **geral**\ntexto\n## Notas\n```\n# não é título\n```\n#### fundo\n### [Notas](x)";
+    expect(outline(v)).toEqual([
+      { level: 1, text: "Visão geral", slug: "visao-geral" },
+      { level: 2, text: "Notas", slug: "notas" },
+      { level: 3, text: "Notas", slug: "notas-2" },
+    ]);
+  });
+  it("âncora sem acento nem pontuação", () => {
+    expect(slugify("Decisões & próximos passos!")).toBe("decisoes-proximos-passos");
+    expect(slugify("???")).toBe("secao");
   });
 });

@@ -145,3 +145,72 @@ export function textStats(value: string) {
 }
 
 export const TABLE_TEMPLATE = "| Coluna | Coluna |\n| --- | --- |\n| Valor | Valor |";
+
+/**
+ * Marca ou desmarca o item de checklist que começa em `offset` (posição do item no texto, como o
+ * react-markdown informa). Devolve o texto novo, ou null se ali não houver um item de checklist.
+ */
+export function toggleTaskAt(value: string, offset: number): string | null {
+  const lineStart = value.lastIndexOf("\n", offset - 1) + 1;
+  const lineEnd = value.indexOf("\n", offset);
+  const line = value.slice(lineStart, lineEnd === -1 ? value.length : lineEnd);
+  const m = /^(\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+\[)([ xX])\]/.exec(line);
+  if (!m) return null;
+  const at = lineStart + m[1]!.length;
+  return value.slice(0, at) + (m[2] === " " ? "x" : " ") + value.slice(at + 1);
+}
+
+/** Âncora de um título: minúsculas, sem acento, palavras ligadas por hífen ("Visão geral" → "visao-geral"). */
+export function slugify(text: string) {
+  return (
+    text
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/[\s-]+/g, "-") || "secao"
+  );
+}
+
+/** Repete a regra do Markdown renderizado: o segundo "Notas" vira "notas-2", e assim por diante. */
+export function uniqueSlugger() {
+  const seen = new Map<string, number>();
+  return (text: string) => {
+    const base = slugify(text);
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    return n === 1 ? base : `${base}-${n}`;
+  };
+}
+
+export interface OutlineItem {
+  level: 1 | 2 | 3;
+  text: string;
+  slug: string;
+}
+
+/** Títulos # a ### do texto (fora de blocos de código), na ordem, para o sumário. */
+export function outline(value: string): OutlineItem[] {
+  const slug = uniqueSlugger();
+  const items: OutlineItem[] = [];
+  let fence: string | null = null;
+  for (const line of value.split("\n")) {
+    const f = /^\s*(```|~~~)/.exec(line);
+    if (f) {
+      fence = fence === null ? f[1]! : fence === f[1] ? null : fence;
+      continue;
+    }
+    if (fence) continue;
+    const h = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line);
+    if (!h) continue;
+    // o texto como aparece na página: sem a marcação de negrito, código e links
+    const text = h[2]!
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/[*_`~]/g, "")
+      .trim();
+    const s = slug(text); // conta todos os níveis, como o Markdown renderizado
+    if (h[1]!.length <= 3) items.push({ level: h[1]!.length as 1 | 2 | 3, text, slug: s });
+  }
+  return items;
+}

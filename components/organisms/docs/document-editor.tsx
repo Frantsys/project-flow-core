@@ -41,7 +41,7 @@ import { NewDocumentButton } from "@/components/molecules/new-document-button";
 import { DocumentAttachments } from "@/components/organisms/docs/document-attachments";
 import { DeleteDocumentDialog } from "@/components/organisms/docs/delete-document-dialog";
 import { MarkdownEditor, type MarkdownEditorHandle } from "@/components/organisms/docs/markdown-editor";
-import { textStats } from "@/lib/markdown-edit";
+import { outline, textStats, toggleTaskAt } from "@/lib/markdown-edit";
 import { cn } from "@/lib/utils";
 import type { DocumentDTO } from "@/server/db/types";
 
@@ -81,13 +81,14 @@ export function DocumentEditor({ doc, workspace, ancestors, childCount }: Docume
 
   const dirty = title !== saved.title || content !== saved.content;
 
-  function save(baseUpdatedAt = savedAt) {
-    if (!dirty || pending) return;
+  // nextContent: o checklist marcado na visualização salva na hora, sem esperar o estado atualizar
+  function save(baseUpdatedAt = savedAt, nextContent = content) {
+    if ((title === saved.title && nextContent === saved.content) || pending) return;
     startTransition(async () => {
       const result = await updateDocumentAction({
         documentId: doc.id,
         title: title.trim() || "Sem título",
-        content,
+        content: nextContent,
         baseUpdatedAt,
       });
       if (!result.success) {
@@ -99,11 +100,31 @@ export function DocumentEditor({ doc, workspace, ancestors, childCount }: Docume
         return;
       }
       setError(undefined);
-      setSaved({ title: title.trim() || "Sem título", content });
+      setSaved({ title: title.trim() || "Sem título", content: nextContent });
       setSavedAt(result.data.updatedAt);
       router.refresh(); // atualiza o título na árvore
     });
   }
+
+  function toggleTask(offset: number) {
+    const next = toggleTaskAt(content, offset);
+    if (next === null) return;
+    setContent(next);
+    save(savedAt, next);
+  }
+
+  /** Duplo clique na visualização: abre a escrita com o cursor na palavra clicada. */
+  function editAt(offset: number, word: string) {
+    const found = word ? content.indexOf(word, offset) : -1;
+    const near = found !== -1 && found - offset < 2000;
+    const focus = () => editor.current?.focusAt(near ? found : offset, near ? word.length : 0);
+    if (mode === "preview") {
+      setMode("write");
+      requestAnimationFrame(focus); // o editor só existe depois que a aba troca
+    } else focus();
+  }
+
+  const toc = outline(content);
 
   // Ctrl+S / Cmd+S salva; e o navegador avisa se a pessoa fechar com alterações pendentes
   useEffect(() => {
@@ -225,6 +246,11 @@ export function DocumentEditor({ doc, workspace, ancestors, childCount }: Docume
             <span className="text-xs text-muted-foreground tabular-nums">
               {stats.words} {stats.words === 1 ? "palavra" : "palavras"} · {stats.minutes} min de leitura
             </span>
+            {mode !== "write" && content.trim() && (
+              <span className="text-xs text-muted-foreground max-sm:hidden">
+                Clique duas vezes no texto para editar ali
+              </span>
+            )}
           </div>
           <TabsContent value="write" className="flex flex-col">
             <MarkdownEditor
@@ -247,15 +273,36 @@ export function DocumentEditor({ doc, workspace, ancestors, childCount }: Docume
             />
             <div className="min-h-[60svh] min-w-0 border-l pl-6" aria-label="Visualização">
               {content.trim() ? (
-                <Markdown>{content}</Markdown>
+                <Markdown onToggleTask={toggleTask} onEditAt={editAt}>
+                  {content}
+                </Markdown>
               ) : (
                 <p className="text-sm text-muted-foreground">Nada escrito ainda.</p>
               )}
             </div>
           </TabsContent>
           <TabsContent value="preview" className="min-h-[60svh] px-1">
+            {toc.length >= 3 && (
+              <nav aria-label="Neste documento" className="mb-6 rounded-lg border bg-muted/40 px-4 py-3">
+                <p className="mb-1.5 text-xs font-medium text-muted-foreground">Neste documento</p>
+                <ol className="flex flex-col gap-1 text-sm">
+                  {toc.map((h) => (
+                    <li key={h.slug} style={{ paddingLeft: (h.level - 1) * 14 }}>
+                      <a
+                        href={`#${h.slug}`}
+                        className="text-text-secondary hover:text-foreground hover:underline"
+                      >
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
             {content.trim() ? (
-              <Markdown>{content}</Markdown>
+              <Markdown onToggleTask={toggleTask} onEditAt={editAt}>
+                {content}
+              </Markdown>
             ) : (
               <p className="text-sm text-muted-foreground">Nada escrito ainda.</p>
             )}

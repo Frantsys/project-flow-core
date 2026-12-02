@@ -22,6 +22,8 @@ import { MarkdownToolbar, type ToolbarAction } from "@/components/molecules/mark
 export interface MarkdownEditorHandle {
   /** Insere Markdown no cursor (ou no fim, se o texto nunca recebeu foco). */
   insert: (markdown: string) => void;
+  /** Põe o cursor em `pos` (selecionando `length` caracteres) e rola o texto até lá. */
+  focusAt: (pos: number, length?: number) => void;
 }
 
 /**
@@ -74,6 +76,17 @@ export function MarkdownEditor({
   }
 
   useImperativeHandle(ref, () => ({
+    focusAt: (pos, length = 0) => {
+      const ta = area.current;
+      if (!ta) return;
+      ta.focus({ preventScroll: true });
+      ta.setSelectionRange(pos, pos + length);
+      // a linha do cursor a um terço da altura (aproximado: linhas longas quebram em mais de uma)
+      const line = ta.value.slice(0, pos).split("\n").length - 1;
+      const lineHeight = parseFloat(getComputedStyle(ta).lineHeight) || 24;
+      ta.scrollTop = Math.max(0, line * lineHeight - ta.clientHeight / 3);
+      ta.scrollIntoView({ block: "nearest" });
+    },
     insert: (markdown) => {
       const ta = area.current;
       if (!ta) return;

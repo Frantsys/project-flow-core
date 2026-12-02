@@ -119,3 +119,44 @@ test("arquivo enviado vira documento do projeto, com pré-visualização e downl
     await expect(page.getByRole("link", { name: "Baixar orcamento.xlsx" })).toBeVisible();
   });
 });
+
+/** Visualização interativa: sumário, checklist que salva e duplo clique que abre a escrita no ponto. */
+test("visualização com sumário, checklist marcável e duplo clique para editar", async ({ page }) => {
+  await signUp(page, "Pessoa Leitura");
+  await createWorkspace(page, "Leitura E2E");
+  await createDocument(page, "Plano");
+  const content = page.locator("#doc-content");
+  await content.fill(
+    "# Visão geral\n\nTexto do plano.\n\n## Tarefas\n\n- [ ] Revisar contrato\n\n## Decisões\n\nUsar o fornecedor B."
+  );
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await expect(page.getByText("Salvo")).toBeVisible();
+  await page.getByRole("tab", { name: "Visualizar" }).click();
+
+  await test.step("sumário leva aos títulos", async () => {
+    const toc = page.getByRole("navigation", { name: "Neste documento" });
+    await expect(toc.getByRole("link")).toHaveText(["Visão geral", "Tarefas", "Decisões"]);
+    await toc.getByRole("link", { name: "Decisões" }).click();
+    await expect(page).toHaveURL(/#decisoes$/);
+    await expect(page.locator("#decisoes")).toBeInViewport();
+  });
+
+  await test.step("marcar o checklist salva sem sair da leitura", async () => {
+    await page.getByRole("checkbox", { name: "Revisar contrato" }).check();
+    await expect(page.getByText("Salvo")).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("checkbox", { name: "Revisar contrato" })).toBeChecked();
+    await expectAccessible(page, "visualização do documento");
+  });
+
+  await test.step("duplo clique abre a escrita com a palavra selecionada", async () => {
+    // sobre a primeira palavra (o centro da linha pode cair no vazio à direita do texto)
+    await page.getByText("Usar o fornecedor B.").dblclick({ position: { x: 8, y: 10 } });
+    await expect(page.getByRole("tab", { name: "Escrever" })).toHaveAttribute("data-state", "active");
+    await expect(content).toBeFocused();
+    const selected = await content.evaluate((el: HTMLTextAreaElement) =>
+      el.value.slice(el.selectionStart, el.selectionEnd)
+    );
+    expect(selected).toBe("Usar");
+  });
+});
