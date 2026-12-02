@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { fail } from "./errors";
+import { logError } from "./log";
 
 /**
  * Recursos de IA da tarefa (resumo e sugestão de subtarefas).
@@ -58,7 +59,7 @@ async function call<T>(name: string, run: (anthropic: Anthropic) => Promise<T>):
     if (error instanceof Anthropic.RateLimitError)
       fail("A IA está ocupada agora. Tente de novo em instantes.");
     if (error instanceof Anthropic.APIError) {
-      console.error(`[ai:${name}] ${error.status}`, error.message);
+      logError(`ai:${name}`, error, { status: error.status });
       fail("A IA não respondeu. Tente de novo em instantes.");
     }
     throw error;
@@ -102,7 +103,7 @@ async function gemini(name: string, prompt: string | ChatMessage[], schema?: z.Z
 
   if (res.status === 429) fail("A IA está ocupada agora. Tente de novo em instantes.");
   if (!res.ok) {
-    console.error(`[ai:${name}] gemini ${res.status}`, (await res.text()).slice(0, 500));
+    logError(`ai:${name}`, `gemini ${res.status}`, { body: (await res.text()).slice(0, 500) });
     fail("A IA não respondeu. Tente de novo em instantes.");
   }
   const data = (await res.json()) as {

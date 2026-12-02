@@ -3,6 +3,7 @@ import { Types } from "mongoose";
 import dbConnect from "@/lib/db";
 import { ChangeHistory, HistoryAction, HistoryTargetType, Workspace, WorkspaceRole } from "../db/models";
 import { HistoryEntryDTO } from "../db/types";
+import { logError } from "../lib/log";
 
 interface RecordHistoryInput {
   workspaceId: Types.ObjectId | string;
@@ -25,7 +26,7 @@ export async function recordHistory(input: RecordHistoryInput) {
       parentId: input.parentId ?? null,
     });
   } catch (error) {
-    console.error("[recordHistory]:", error);
+    logError("recordHistory", error);
   }
 }
 

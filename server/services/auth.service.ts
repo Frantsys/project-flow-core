@@ -6,6 +6,7 @@ import { User } from "../db/models";
 import { fail, isDuplicateKey } from "../lib/errors";
 import { consumeToken, sendPasswordResetEmail, sendVerificationEmail } from "../lib/auth-tokens";
 import { clientIp, enforceRateLimit } from "../lib/rate-limit";
+import { logError } from "../lib/log";
 import type {
   signUpSchema,
   forgotPasswordSchema,
@@ -21,7 +22,7 @@ async function trySend(send: () => Promise<void>, name: string) {
   try {
     await send();
   } catch (error) {
-    console.error(`[email:${name}]`, error);
+    logError(`email:${name}`, error);
   }
 }
 

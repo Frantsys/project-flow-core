@@ -11,6 +11,7 @@ import { notify } from "./notification.service";
 import { fail } from "../lib/errors";
 import { canChangeRole, canRemoveMember } from "@/lib/permissions";
 import { requirePermission } from "./permission.service";
+import { logError } from "../lib/log";
 import type {
   inviteMemberSchema,
   invitationRefSchema,
@@ -82,7 +83,7 @@ export async function inviteMember(userId: string, input: z.output<typeof invite
       footnote: "O convite vale por 7 dias. Se você não esperava este e-mail, pode ignorá-lo.",
     });
   } catch (error) {
-    console.error("[email:invite]", error);
+    logError("email:invite", error);
     fail("O convite foi salvo, mas o e-mail não pôde ser enviado. Tente reenviar em instantes.");
   }
 

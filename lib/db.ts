@@ -4,6 +4,7 @@
  *  Arquivo que centraliza Singleton de Conexão ao banco de dados
  *  Detalhes da decisão em `docs/adrs/001-singleton-para-conexao-mongodb.md`
  *  conexão via mongoose
+ *  Sem "server-only" de propósito: os scripts de seed e migração (tsx) também usam esta conexão.
  *
  */
 

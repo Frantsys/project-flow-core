@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import type { ActionResult } from "@/types";
 
 import { ActionError } from "./errors";
+import { logError } from "./log";
 
 /** Único ponto que lê a sessão nas actions (substituído por um mock nos testes). */
 export async function getSessionUser(): Promise<{ id: string; demo: boolean } | null> {
@@ -64,7 +65,7 @@ export function createAction<S extends z.ZodType, R>({
       if (error instanceof ActionError) {
         return { success: false, error: error.message, fieldErrors: error.fieldErrors };
       }
-      console.error(`[action:${name}]`, error);
+      logError(`action:${name}`, error);
       return { success: false, error: "Algo deu errado do nosso lado. Tente de novo em instantes." };
     }
   };

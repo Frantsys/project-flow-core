@@ -6,6 +6,7 @@ import { appUrl, sendEmail } from "@/lib/email";
 import { describeNotification } from "@/lib/notification-format";
 import { Notification, User, type NotificationType } from "../db/models";
 import type { PersonDTO } from "../db/types";
+import { logError } from "../lib/log";
 
 type Id = Types.ObjectId | string;
 
@@ -63,7 +64,7 @@ async function sendNotificationEmails(
         intro: `${text}.`,
         action: { label: "Abrir no Project Flow", url: `${appUrl()}${href}` },
         footnote: "Para parar de receber estes e-mails, desligue a opção em Minha conta › Notificações.",
-      }).catch((error) => console.error("[email:notify]", error))
+      }).catch((error) => logError("email:notify", error))
     )
   );
 }

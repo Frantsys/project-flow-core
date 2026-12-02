@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isVerifiedOAuthEmail } from "@/lib/oauth-email";
 import { suggestKey } from "@/lib/project-key";
 import { fileSize, initials, shortDate } from "@/lib/labels";
+import { checkEnv } from "@/lib/env";
 import { describeHistory, timeAgo } from "@/lib/history-format";
 import type { HistoryEntryDTO } from "@/server/db/types";
 
@@ -54,6 +55,29 @@ describe("initials", () => {
     ["  ana   maria  costa ", "AC"],
     ["", "?"],
   ])("%s → %s", (name, value) => expect(initials(name)).toBe(value));
+});
+
+describe("checkEnv", () => {
+  const ok = {
+    MONGODB_URI: "mongodb+srv://u:p@c.mongodb.net/",
+    NEXTAUTH_SECRET: "x",
+    NODE_ENV: "development",
+  };
+  it("aceita o mínimo em desenvolvimento", () => {
+    expect(checkEnv(ok)).toEqual([]);
+  });
+  it("aponta o que falta ou está pela metade", () => {
+    expect(checkEnv({ ...ok, MONGODB_URI: "localhost", NEXTAUTH_SECRET: " " })).toHaveLength(2);
+    expect(checkEnv({ ...ok, GITHUB_ID: "id" })).toEqual([
+      "GITHUB_ID e GITHUB_SECRET vão juntas: falta uma das duas",
+    ]);
+    expect(checkEnv({ ...ok, CRON_SECRET: "curta", DEMO_USER_EMAIL: "eu@gmail.com" })).toHaveLength(2);
+  });
+  it("em produção exige a chave de e-mail, salvo no e2e", () => {
+    expect(checkEnv({ ...ok, NODE_ENV: "production" })[0]).toMatch(/RESEND_API_KEY/);
+    expect(checkEnv({ ...ok, NODE_ENV: "production", EMAIL_LOG: "1" })).toEqual([]);
+    expect(checkEnv({ ...ok, NODE_ENV: "production", VERCEL_ENV: "preview" })).toEqual([]);
+  });
 });
 
 describe("shortDate", () => {
