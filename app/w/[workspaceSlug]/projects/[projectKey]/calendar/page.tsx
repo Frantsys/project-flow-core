@@ -1,4 +1,4 @@
-import { todayInBrazil } from "@/lib/labels";
+import { noteBg, todayInBrazil, typeLabel } from "@/lib/labels";
 import { Reveal } from "@/components/atoms/reveal";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TaskFilterBar } from "@/components/organisms/projects/task-filter-bar";
-import { TaskTypeIndicator } from "@/components/atoms/task-type-indicator";
 
 type Query = Promise<Record<string, string | string[] | undefined>>;
 
@@ -31,6 +30,7 @@ export default function CalendarPage({
 }
 
 const WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+
 const monthLabel = (y: number, m: number) =>
   new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).format(
     new Date(Date.UTC(y, m, 1))
@@ -91,19 +91,20 @@ async function Calendar({
     return `${base}/calendar?${next}`;
   };
 
+  // cada tarefa do dia é uma mininota na cor do tipo, como no quadro; concluída fica riscada
   const chip = (t: TaskDTO) => (
     <Link
       key={t.id}
       href={`${base}/tasks/${t.code}`}
       scroll={false}
-      title={`${t.code} ${t.title}`}
+      title={`${typeLabel[t.type]} ${t.code}: ${t.title}`}
       className={cn(
-        "flex items-center gap-1.5 truncate rounded-sm px-1 py-0.5 text-xs hover:bg-muted",
-        doneIds.has(t.statusId) && "text-muted-foreground line-through"
+        "flex items-center gap-1.5 truncate rounded-[2px] px-1.5 py-0.5 text-xs font-medium text-note-ink transition-[translate] hover:-translate-y-px motion-reduce:transition-none",
+        noteBg[t.type],
+        doneIds.has(t.statusId) && "line-through opacity-75"
       )}
     >
-      <TaskTypeIndicator type={t.type} />
-      <span className="font-mono text-[11px] text-text-secondary">{t.code}</span>
+      <span className="font-mono text-[11px] opacity-75">{t.code}</span>
       <span className="truncate">{t.title}</span>
     </Link>
   );

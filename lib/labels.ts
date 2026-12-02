@@ -8,6 +8,13 @@ export const roleLabel: Record<WorkspaceRole, string> = {
   MEMBER: "Membro",
 };
 
+/** Cor da nota da parede por tipo (classes do tema); o texto sobre ela é sempre a tinta (text-note-ink). */
+export const noteBg: Record<TaskType, string> = {
+  TASK: "bg-note-task",
+  BUG: "bg-note-bug",
+  STORY: "bg-note-story",
+};
+
 export const typeLabel: Record<TaskType, string> = {
   TASK: "Tarefa",
   BUG: "Bug",

@@ -9,8 +9,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Ellipsis, Link2, Trash2, X } from "lucide-react";
 import { deleteTaskAction, updateTaskAction } from "@/server/actions/task.actions";
-import { priorityBadge, typeLabel } from "@/lib/labels";
-import { Badge } from "@/components/ui/badge";
+import { noteBg, priorityBadge, typeLabel } from "@/lib/labels";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,7 +34,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { UserAvatar } from "@/components/atoms/user-avatar";
-import { TaskTypeIndicator } from "@/components/atoms/task-type-indicator";
 import { TaskComments } from "@/components/organisms/tasks/task-comments";
 import { TaskSubtasks } from "@/components/organisms/tasks/task-subtasks";
 import { TaskHistory } from "@/components/organisms/tasks/task-history";
@@ -119,17 +118,28 @@ export function TaskDetail({
     );
   }
 
+  const done = statuses.find((s) => s.id === task.statusId)?.category === "DONE";
   const assignableSprints = sprints.filter((s) => s.status !== "COMPLETED" || s.id === task.sprint?.id);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex items-center gap-2.5 border-b px-5 py-3">
-        <TaskTypeIndicator type={task.type} />
-        <span className="font-mono text-[13px] font-medium whitespace-nowrap text-text-secondary">
-          {task.code}
+      {/* o topo é a nota da tarefa ampliada: a cor do tipo, a tinta por cima; concluída, o carimbo.
+          Os botões ficam na tinta da nota (no escuro, as cores da interface seriam claras demais) */}
+      <header
+        className={cn(
+          "flex items-center gap-2.5 px-5 py-3 text-note-ink [&_button]:text-note-ink [&_button]:hover:bg-note-ink/10 [&_button]:hover:text-note-ink [&_button]:aria-expanded:bg-note-ink/10",
+          noteBg[task.type]
+        )}
+      >
+        <span className="text-[13px] font-semibold tracking-wide whitespace-nowrap uppercase">
+          <span className="font-mono">{task.code}</span> · {typeLabel[task.type]}
         </span>
-        <Badge variant="outline">{typeLabel[task.type]}</Badge>
-        {pending && <Spinner className="text-muted-foreground" />}
+        {done && (
+          <span className="-rotate-6 border-2 border-note-done px-1.5 font-heading text-xs font-extrabold tracking-widest text-note-done uppercase">
+            Feito
+          </span>
+        )}
+        {pending && <Spinner />}
         <span className="flex-1" />
         <Button variant="ghost" size="sm" onClick={copyLink}>
           <Link2 aria-hidden="true" />
@@ -167,7 +177,7 @@ export function TaskDetail({
           onChange={(e) => setTitle(e.target.value)}
           onBlur={() => title.trim() && title !== task.title && update({ title })}
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-          className="h-auto border-transparent px-1 text-[22px] font-semibold tracking-tight shadow-none hover:border-input md:text-[22px]"
+          className="h-auto border-transparent px-1 font-heading text-[24px] font-bold tracking-tight shadow-none hover:border-input md:text-[24px]"
         />
 
         <dl className="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 text-sm">

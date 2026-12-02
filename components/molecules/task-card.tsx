@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { GripVertical, UserRound } from "lucide-react";
-import { pointsLabel, shortDate, todayInBrazil, typeLabel } from "@/lib/labels";
+import { noteBg, pointsLabel, shortDate, todayInBrazil, typeLabel } from "@/lib/labels";
 import { cn } from "@/lib/utils";
-import type { StatusDTO, TaskDTO, TaskType } from "@/server/db/types";
+import type { StatusDTO, TaskDTO } from "@/server/db/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { UserAvatar } from "@/components/atoms/user-avatar";
@@ -17,13 +17,6 @@ export type TaskCardProps = {
   href: string;
   now: Date;
   disabled: boolean;
-};
-
-/** A cor da nota é o tipo da tarefa; o texto sobre ela é sempre a tinta, nos dois temas. */
-const NOTE: Record<TaskType, string> = {
-  TASK: "bg-note-task",
-  BUG: "bg-note-bug",
-  STORY: "bg-note-story",
 };
 
 /**
@@ -50,7 +43,7 @@ export function TaskCard({
       size="sm"
       className={cn(
         "relative touch-manipulation gap-2 rounded-[3px] border-0 py-3 text-note-ink shadow-none ring-0 transition-[translate] duration-150 hover:-translate-y-0.5 has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0",
-        NOTE[task.type],
+        noteBg[task.type],
         className
       )}
     >

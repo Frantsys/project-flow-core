@@ -7,7 +7,7 @@ import { fullDate, todayInBrazil } from "@/lib/labels";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BarList, ChartCard, ColumnChart } from "@/components/molecules/charts";
 import { Meter } from "@/components/atoms/meter";
-import { StatTile } from "@/components/atoms/stat-tile";
+import { StatStrip, StatTile } from "@/components/atoms/stat-tile";
 
 export default function ReportsPage({
   params,
@@ -35,20 +35,25 @@ async function Reports({ params }: { params: Promise<{ workspaceSlug: string; pr
 
   return (
     <div className="flex min-w-0 flex-col gap-5 px-6 pt-5 pb-6 md:px-8 md:pb-8">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <StatStrip>
         <StatTile label="Tarefas abertas" value={m.open} hint={`de ${m.total} no projeto`} />
         <StatTile
           label="Concluídas"
           value={m.done}
           hint={m.total ? `${Math.round((m.done / m.total) * 100)}% do total` : undefined}
         />
-        <StatTile label="Atrasadas" value={m.overdue} hint="abertas com prazo vencido" />
+        <StatTile
+          label="Atrasadas"
+          value={m.overdue}
+          hint="abertas com prazo vencido"
+          alert={m.overdue > 0}
+        />
         <StatTile
           label="Sprint ativa"
           value={m.activeSprint ? `${m.activeSprint.donePoints}/${m.activeSprint.totalPoints}` : "—"}
           hint={m.activeSprint ? `pontos em ${m.activeSprint.name}` : "nenhuma sprint em andamento"}
         />
-      </div>
+      </StatStrip>
 
       {m.activeSprint && (
         <ChartCard
