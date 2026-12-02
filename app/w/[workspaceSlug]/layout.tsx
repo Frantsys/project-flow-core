@@ -22,7 +22,8 @@ export default function WorkspaceLayout({ children, params }: LayoutProps<"/w/[w
       {/* pb-20: o fim de cada página rola para cima do botão flutuante do assistente; as telas
           de altura cheia (documentos) já deixam espaço e não rolam por causa dele */}
       <SidebarInset className="min-w-0 pb-20 has-data-full-height:pb-0">
-        <header className="flex h-12 items-center gap-2 border-b px-4 md:hidden">
+        {/* no celular o trilho vira uma faixa azul no topo, com o botão que abre o menu */}
+        <header className="rail flex h-12 items-center gap-2 border-b border-sidebar-border bg-sidebar px-4 text-sidebar-foreground md:hidden">
           <SidebarTrigger aria-label="Abrir menu" />
           <Logo />
         </header>

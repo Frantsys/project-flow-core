@@ -134,7 +134,9 @@ export function AppSidebar({ user, workspace, workspaces }: AppSidebarProps) {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Projetos</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] font-semibold tracking-wider uppercase">
+            Projetos
+          </SidebarGroupLabel>
           <SidebarMenu>
             {workspace.projects.length === 0 && (
               // dentro de um item: o SidebarMenu é uma <ul>

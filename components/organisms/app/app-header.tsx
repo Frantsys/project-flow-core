@@ -17,13 +17,14 @@ const LINKS = [
 
 /**
  * Cabeçalho das telas fora de um workspace (Workspaces, Minhas tarefas, Notificações, Minha conta):
- * os mesmos itens no mesmo lugar em todas, com a tela atual marcada.
+ * os mesmos itens no mesmo lugar em todas, com a tela atual marcada. É o trilho azul-caneta deitado
+ * (classe `rail`): busca, sino e menu de conta leem as cores dele sem variantes próprias.
  */
 export function AppHeader({ current }: { current?: (typeof LINKS)[number]["href"] }) {
   return (
     <header
       style={{ viewTransitionName: "app-header" }}
-      className="flex h-14 items-center justify-between gap-3 border-b bg-background px-4 sm:px-6"
+      className="rail flex h-14 items-center justify-between gap-3 border-b border-sidebar-border bg-sidebar px-4 text-sidebar-foreground sm:px-6"
     >
       <Logo />
       <div className="flex items-center gap-1 sm:gap-2">
@@ -34,7 +35,8 @@ export function AppHeader({ current }: { current?: (typeof LINKS)[number]["href"
               key={href}
               asChild
               variant="ghost"
-              className="aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
+              // a tela atual é a nota amarela, como o item ativo do trilho lateral
+              className="aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground aria-[current=page]:hover:bg-sidebar-primary aria-[current=page]:hover:text-sidebar-primary-foreground"
             >
               <Link
                 href={href}
