@@ -4,3 +4,6 @@ package-lock.json
 .next
 docs/modelos-er
 coverage
+
+# gerado pelo release-please a cada versão
+CHANGELOG.md
